@@ -1,0 +1,7 @@
+Pathway,Accession,Gene,Hit_Def,Alignment_Score,Align_Length,Pct_Identity
+PathwayB_LSm_LSmAD,Q8WWM7,ATXN2L,Ataxin-2-like protein (Closest Human Paralog),117.0,211,55.45
+PathwayB_LSm_LSmAD,P14678,SNRPB,Small nuclear ribonucleoprotein-associated proteins B/B',18.0,161,11.18
+PathwayB_LSm_LSmAD,O15116,LSM1,U6 snRNA-associated Sm-like protein LSm1,16.0,121,13.22
+PathwayB_LSm_LSmAD,Q9Y333,LSM2,U6 snRNA-associated Sm-like protein LSm2,13.0,94,13.83
+PathwayB_LSm_LSmAD,P62310,LSM3,U6 snRNA-associated Sm-like protein LSm3,13.0,83,15.66
+PathwayB_LSm_LSmAD,Q9Y4Z0,LSM4,U6 snRNA-associated Sm-like protein LSm4,13.0,78,16.67
