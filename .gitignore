@@ -1,3 +1,5 @@
 /.vscode
 /00_benchmarks/zenodo_protacdb
 /models
+/.agents
+*.pyc

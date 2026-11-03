@@ -10,6 +10,8 @@ import os
 import math
 from typing import NamedTuple
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
@@ -54,18 +56,77 @@ def download_alphafold_pdb(uniprot_id: str, out_dir: str) -> str:
         print(f"[*] Using cached AlphaFold structure: {out_path}")
         return out_path
 
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+    }
+
+    session = requests.Session()
+    retries = Retry(
+        total=5,
+        backoff_factor=1.0,
+        status_forcelist=[429, 500, 502, 503, 504],
+        raise_on_status=False,
+    )
+    session.mount("https://", HTTPAdapter(max_retries=retries))
+
+    pdb_url = None
     api_url = f"https://alphafold.ebi.ac.uk/api/prediction/{uniprot_id}"
-    print(f"[*] Querying EBI AlphaFold API for {uniprot_id}...")
-    resp = requests.get(api_url, timeout=30)
-    resp.raise_for_status()
-    entry_list = resp.json()
-    pdb_url = str(entry_list[0]["pdbUrl"])
+    print(f"[*] Querying EBI AlphaFold API for {uniprot_id} ({api_url})...")
+    try:
+        resp = session.get(api_url, headers=headers, timeout=20)
+        if resp.status_code == 200:
+            entry_list = resp.json()
+            if entry_list and isinstance(entry_list, list) and len(entry_list) > 0:
+                for item in entry_list:
+                    if item.get("entryId") == f"AF-{uniprot_id}-F1" and item.get("pdbUrl"):
+                        pdb_url = str(item["pdbUrl"])
+                        break
+                if not pdb_url and "pdbUrl" in entry_list[0]:
+                    pdb_url = str(entry_list[0]["pdbUrl"])
+                if pdb_url:
+                    print(f"    -> Resolved PDB URL from API: {pdb_url}")
+    except Exception as e:
+        print(f"[!] Warning: AlphaFold API query failed for {uniprot_id}: {e}")
+
+    # Direct fallback to canonical EBI CDN URLs (v6, v4) if API lookup fails/times out
+    if not pdb_url:
+        print(f"[*] Attempting direct CDN fallback URLs for {uniprot_id}...")
+        for ver in ["v6", "v4"]:
+            candidate_url = f"https://alphafold.ebi.ac.uk/files/AF-{uniprot_id}-F1-model_{ver}.pdb"
+            try:
+                head_resp = session.get(candidate_url, headers=headers, stream=True, timeout=10)
+                if head_resp.status_code == 200:
+                    pdb_url = candidate_url
+                    print(f"    -> Resolved direct CDN model file: {pdb_url}")
+                    break
+            except Exception as e:
+                print(f"    -> Candidate CDN {candidate_url} check error: {e}")
+
+    if not pdb_url:
+        raise RuntimeError(f"Failed to resolve AlphaFold PDB URL for UniProt ID: {uniprot_id}")
 
     print(f"    -> Downloading 3D model from: {pdb_url}")
-    pdb_resp = requests.get(pdb_url, timeout=60)
-    pdb_resp.raise_for_status()
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(pdb_resp.text)
+    tmp_path = out_path + ".tmp"
+    try:
+        with session.get(pdb_url, headers=headers, stream=True, timeout=60) as r:
+            r.raise_for_status()
+            with open(tmp_path, "wb") as f:
+                for chunk in r.iter_content(chunk_size=8192):
+                    if chunk:
+                        f.write(chunk)
+        if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 10000:
+            os.replace(tmp_path, out_path)
+            print(f"[+] Successfully saved AlphaFold structure to {out_path} ({os.path.getsize(out_path)} bytes)")
+        else:
+            raise IOError(f"Downloaded PDB file is missing or corrupted (<10 KB): {tmp_path}")
+    finally:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
     return out_path
 
 

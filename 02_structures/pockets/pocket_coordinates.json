@@ -1,0 +1,53 @@
+[
+  {
+    "Construct": "ATXN2_Nterm_45Q_PathwayA",
+    "PDB_File": "ATXN2_Nterm_45Q_sampled.pdb",
+    "Pocket_ID": "POCKET_1_ATXN2_Nterm_45Q_PathwayA",
+    "Center_X": -0.307,
+    "Center_Y": 3.125,
+    "Center_Z": 0.192,
+    "Box_Size_X": 22.0,
+    "Box_Size_Y": 20.0,
+    "Box_Size_Z": 20.0,
+    "Volume_A3": 518.0,
+    "Mean_Enclosure_Contacts": 62.9,
+    "Hydrophobic_Fraction": 0.474,
+    "Druggability_Score": 0.89,
+    "Num_Lining_Residues": 19,
+    "Lining_Residues": "THR160,MET161,SER162,LEU163,LYS164,PRO165,GLN166,GLN167,GLN168,GLN208,GLN209,GLN210,GLN211,PRO212,PRO213,PRO214,ALA215,ALA216"
+  },
+  {
+    "Construct": "ATXN2_Nterm_22Q_Control",
+    "PDB_File": "ATXN2_Nterm_22Q_sampled.pdb",
+    "Pocket_ID": "POCKET_1_ATXN2_Nterm_22Q_Control",
+    "Center_X": -36.28,
+    "Center_Y": -12.584,
+    "Center_Z": -37.915,
+    "Box_Size_X": 18.0,
+    "Box_Size_Y": 18.0,
+    "Box_Size_Z": 18.0,
+    "Volume_A3": 518.0,
+    "Mean_Enclosure_Contacts": 92.2,
+    "Hydrophobic_Fraction": 0.0,
+    "Druggability_Score": 0.449,
+    "Num_Lining_Residues": 17,
+    "Lining_Residues": "GLN167,GLN168,GLN169,GLN170,GLN171,GLN172,GLN173,GLN174,GLN175,GLN176,GLN177,GLN178,GLN179,GLN180,GLN181,GLN182,GLN183"
+  },
+  {
+    "Construct": "ATXN2_LSm_LSmAD_PathwayB",
+    "PDB_File": "ATXN2_LSm_LSmAD_WT_sampled.pdb",
+    "Pocket_ID": "POCKET_1_ATXN2_LSm_LSmAD_PathwayB",
+    "Center_X": -13.617,
+    "Center_Y": 1.118,
+    "Center_Z": 8.452,
+    "Box_Size_X": 22.0,
+    "Box_Size_Y": 22.0,
+    "Box_Size_Z": 22.0,
+    "Volume_A3": 518.0,
+    "Mean_Enclosure_Contacts": 89.2,
+    "Hydrophobic_Fraction": 0.462,
+    "Druggability_Score": 0.94,
+    "Num_Lining_Residues": 13,
+    "Lining_Residues": "VAL275,VAL276,GLY277,SER278,LYS279,GLY292,VAL293,PHE294,LYS295,THR296,VAL304,LEU305,ASP306"
+  }
+]

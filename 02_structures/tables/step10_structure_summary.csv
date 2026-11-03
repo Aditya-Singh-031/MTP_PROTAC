@@ -1,0 +1,5 @@
+Construct,Source,Residue_Range,Length_AA,Mean_3D_pLDDT,Max_3D_pLDDT,PDB_File
+ATXN2_Nterm_22Q,AlphaFold (Q99700),140-212,73,49.24,80.81,ATXN2_Nterm_22Q_raw.pdb
+ATXN2_LSm_LSmAD_WT,AlphaFold (Q99700),254-475,222,78.93,95.5,ATXN2_LSm_LSmAD_WT.pdb
+CTRL_ATXN2L_LSm_LSmAD,AlphaFold (Q8WWM7),115-345,231,79.44,97.19,CTRL_ATXN2L_LSm_LSmAD.pdb
+ATXN2_Nterm_45Q,3D Beta-Hairpin Homology Seed,140-235,96,45.06,52.5,ATXN2_Nterm_45Q_raw.pdb
