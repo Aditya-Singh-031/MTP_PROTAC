@@ -1,27 +1,27 @@
-Lysine_ID_WT,Pos_WT_22Q,Pos_ALS_31Q,Pos_SCA2_45Q,Domain,Pathway_Target_Zone,Seq_Dist_to_PolyQ,Seq_Dist_to_LSmAD,Motif_Window_15aa,Metapredict_Disorder,Predicted_pLDDT,Ub_Motif_Propensity,Known_MS_Ub_Site
-K164,164,164,164,IDR1_Nterm,Pathway A Primary (PolyQ Proximal),2,189,GPLTMSLKPQQQQQQ,0.797,39.1,0.332,False
-K198,198,207,221,PolyQ_to_LSm_Linker,Pathway A Primary (PolyQ Proximal),11,155,PAAANVRKPGGSGLL,0.899,33.5,0.25,False
-K250,250,259,273,PolyQ_to_LSm_Linker,Pathway A Primary (PolyQ Proximal),63,103,GRGRNSNKGLPQSTI,0.714,46.4,0.576,False
+Lysine_ID_WT,Pos_WT_22Q,Pos_ALS_31Q,Pos_SCA2_45Q,Domain,Pathway_Target_Zone,Seq_Dist_to_PolyQ,Seq_Dist_to_LSmAD,Motif_Window_15aa,Metapredict_Disorder,Predicted_pLDDT,Ub_Motif_Propensity,Priority_Anchor_Site
+K164,164,164,164,IDR1_Nterm,Pathway A Primary (PolyQ Proximal),2,189,GPLTMSLKPQQQQQQ,0.797,39.1,0.332,True
+K198,198,207,221,PolyQ_to_LSm_Linker,Pathway A Primary (PolyQ Proximal),11,155,PAAANVRKPGGSGLL,0.899,33.5,0.25,True
+K250,250,259,273,PolyQ_to_LSm_Linker,Pathway A Primary (PolyQ Proximal),63,103,GRGRNSNKGLPQSTI,0.714,46.4,0.576,True
 K279,279,288,302,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),92,74,LTSVVGSKCEVQVKN,0.063,61.7,0.538,False
-K285,285,294,308,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),98,68,SKCEVQVKNGGIYEG,0.061,64.7,0.594,False
+K285,285,294,308,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),98,68,SKCEVQVKNGGIYEG,0.061,64.7,0.594,True
 K295,295,304,318,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),108,58,GIYEGVFKTYSPKCD,0.093,61.4,0.609,False
-K300,300,309,323,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),113,53,VFKTYSPKCDLVLDA,0.16,64.8,0.753,False
+K300,300,309,323,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),113,53,VFKTYSPKCDLVLDA,0.16,64.8,0.753,True
 K311,311,320,334,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),124,42,VLDAAHEKSTESSSG,0.364,56.7,0.702,False
-K320,320,329,343,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),133,33,TESSSGPKREEIMES,0.314,53.5,0.773,False
+K320,320,329,343,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),133,33,TESSSGPKREEIMES,0.314,53.5,0.773,True
 K331,331,340,354,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),144,22,IMESILFKCSDFVVV,0.106,75.3,0.729,False
 K341,341,350,364,LSm_Domain,Pathway B Primary (LSm / LSm-AD Pocket),154,12,DFVVVQFKDMDSSYA,0.191,65.6,0.731,False
-K349,349,358,372,LSm_Hinge,Pathway B Primary (LSm / LSm-AD Pocket),162,4,DMDSSYAKRDAFTDS,0.398,56.0,0.753,False
-K361,361,370,384,LSm_AD_Domain,Pathway B Primary (LSm / LSm-AD Pocket),174,0,TDSAISAKVNGEHKE,0.709,48.6,0.807,False
+K349,349,358,372,LSm_Hinge,Pathway B Primary (LSm / LSm-AD Pocket),162,4,DMDSSYAKRDAFTDS,0.398,56.0,0.753,True
+K361,361,370,384,LSm_AD_Domain,Pathway B Primary (LSm / LSm-AD Pocket),174,0,TDSAISAKVNGEHKE,0.709,48.6,0.807,True
 K367,367,376,390,LSm_AD_Domain,Pathway B Primary (LSm / LSm-AD Pocket),180,0,AKVNGEHKEKDLEPW,0.815,41.5,0.724,False
 K369,369,378,392,LSm_AD_Domain,Pathway B Primary (LSm / LSm-AD Pocket),182,0,VNGEHKEKDLEPWDA,0.843,42.4,0.725,False
-K436,436,445,459,LSm_AD_Domain,Pathway B Primary (LSm / LSm-AD Pocket),249,0,DNSEEFLKREARANQ,0.468,46.1,0.856,False
-K455,455,464,478,LSm_AD_Domain,Pathway B Primary (LSm / LSm-AD Pocket),268,0,IESSAQYKARVALEN,0.566,53.2,0.886,False
+K436,436,445,459,LSm_AD_Domain,Pathway B Primary (LSm / LSm-AD Pocket),249,0,DNSEEFLKREARANQ,0.468,46.1,0.856,True
+K455,455,464,478,LSm_AD_Domain,Pathway B Primary (LSm / LSm-AD Pocket),268,0,IESSAQYKARVALEN,0.566,53.2,0.886,True
 K470,470,479,493,LSm_AD_Domain,Pathway B Primary (LSm / LSm-AD Pocket),283,0,DDRSEEEKYTAVQRN,0.85,38.6,0.722,False
 K492,492,501,515,IDR_Cterm,Distal C-Terminal / Secondary,305,17,SINTRENKYIPPGQR,0.976,37.4,0.537,False
-K613,613,622,636,IDR_Cterm,Distal C-Terminal / Secondary,426,138,APVSTMPKRMSSEGP,0.959,33.5,0.359,False
+K613,613,622,636,IDR_Cterm,Distal C-Terminal / Secondary,426,138,APVSTMPKRMSSEGP,0.959,33.5,0.359,True
 K626,626,635,649,IDR_Cterm,Distal C-Terminal / Secondary,439,151,GPPRMSPKAQRHPRN,0.961,34.2,0.358,False
 K686,686,695,709,IDR_Cterm,Distal C-Terminal / Secondary,499,211,GVPRLSPKTHRPRSP,0.962,31.0,0.407,False
-K747,747,756,770,IDR_Cterm,Distal C-Terminal / Secondary,560,272,VTPSSEAKDSRLQDQ,0.971,32.0,0.503,False
+K747,747,756,770,IDR_Cterm,Distal C-Terminal / Secondary,560,272,VTPSSEAKDSRLQDQ,0.971,32.0,0.503,True
 K763,763,772,786,IDR_Cterm,Distal C-Terminal / Secondary,576,288,QNSPAGNKENIKPNE,0.978,30.4,0.465,False
 K767,767,776,790,IDR_Cterm,Distal C-Terminal / Secondary,580,292,AGNKENIKPNETSPS,0.973,31.2,0.296,False
 K777,777,786,800,IDR_Cterm,Distal C-Terminal / Secondary,590,302,ETSPSFSKAENKGIS,0.957,33.8,0.524,False
@@ -37,7 +37,7 @@ K835,835,844,858,IDR_Cterm,Distal C-Terminal / Secondary,648,360,SRDLIKDKIEPSAKD
 K841,841,850,864,IDR_Cterm,Distal C-Terminal / Secondary,654,366,DKIEPSAKDSFIENS,0.964,31.7,0.671,False
 K858,858,867,881,IDR_Cterm,Distal C-Terminal / Secondary,671,383,NCTSGSSKPNSPSIS,0.989,33.0,0.174,False
 K875,875,884,898,IDR_Cterm,Distal C-Terminal / Secondary,688,400,ILSNTEHKRGPEVTS,0.981,32.9,0.513,False
-K893,893,902,916,IDR_Cterm,Distal C-Terminal / Secondary,706,418,QTSSPACKQEKDDKE,0.972,36.3,0.581,False
+K893,893,902,916,IDR_Cterm,Distal C-Terminal / Secondary,706,418,QTSSPACKQEKDDKE,0.972,36.3,0.581,True
 K896,896,905,919,IDR_Cterm,Distal C-Terminal / Secondary,709,421,SPACKQEKDDKEEKK,0.96,32.5,0.566,False
 K899,899,908,922,IDR_Cterm,Distal C-Terminal / Secondary,712,424,CKQEKDDKEEKKDAA,0.956,34.1,0.603,False
 K902,902,911,925,IDR_Cterm,Distal C-Terminal / Secondary,715,427,EKDDKEEKKDAAEQV,0.959,33.7,0.602,False
