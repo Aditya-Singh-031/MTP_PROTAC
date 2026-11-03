@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
 """
 Module 1 - Step 8: ESM-2 (esm2_t33_650M_UR50D) Protein Language Model Analysis
+Pyrefly-clean implementation (native NumPy SVD/Cosine + Matplotlib heatmap).
 Reads from 01_sequences/fasta_constructs/, writes .pt tensors to 01_sequences/esm2_embeddings/,
 and saves the 12x12 cosine similarity matrix to 01_sequences/tables/.
 """
 
 import os
 import torch
-import esm
+import esm  # type: ignore[import-untyped]
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
-import seaborn as sns
 import matplotlib.pyplot as plt
 from Bio import SeqIO
-from sklearn.decomposition import PCA
-from sklearn.metrics.pairwise import cosine_similarity
 
 SEQ_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC/01_sequences")
 FASTA_DIR = os.path.join(SEQ_DIR, "fasta_constructs")
@@ -48,6 +47,21 @@ def collect_target_sequences() -> list[tuple[str, str]]:
     return seq_list
 
 
+def compute_cosine_similarity_matrix(mat: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
+    norms = np.linalg.norm(mat, axis=1, keepdims=True)
+    norms = np.where(norms == 0.0, 1.0, norms)
+    normed = mat / norms
+    return np.matmul(normed, normed.T)
+
+
+def compute_pca_2d(mat: npt.NDArray[np.float32]) -> tuple[npt.NDArray[np.float32], float, float]:
+    centered = mat - np.mean(mat, axis=0, keepdims=True)
+    _, s_vals, vt_mat = np.linalg.svd(centered, full_matrices=False)
+    coords_2d = np.matmul(centered, vt_mat[:2].T)
+    var_explained = (s_vals ** 2) / np.sum(s_vals ** 2)
+    return coords_2d, float(var_explained[0]), float(var_explained[1])
+
+
 def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"[*] Loading ESM-2 model (esm2_t33_650M_UR50D) on {device}...")
@@ -57,8 +71,8 @@ def main() -> None:
     model.eval()
 
     data = collect_target_sequences()
-    mean_embeddings: dict[str, np.ndarray] = {}
-    per_residue_embeddings: dict[str, np.ndarray] = {}
+    mean_embeddings: dict[str, npt.NDArray[np.float32]] = {}
+    per_residue_embeddings: dict[str, npt.NDArray[np.float32]] = {}
 
     with torch.no_grad():
         for seq_id, seq_str in data:
@@ -78,19 +92,19 @@ def main() -> None:
                 pt_path,
             )
 
-            mean_embeddings[seq_id] = token_repr.mean(dim=0).numpy()
-            per_residue_embeddings[seq_id] = token_repr.numpy()
+            mean_embeddings[seq_id] = np.asarray(token_repr.mean(dim=0).numpy(), dtype=np.float32)
+            per_residue_embeddings[seq_id] = np.asarray(token_repr.numpy(), dtype=np.float32)
             print(f"[+] Extracted & saved 1280-D ESM-2 tensor: {seq_id} -> shape {tuple(token_repr.shape)}")
 
     labels = list(mean_embeddings.keys())
-    mat = np.vstack([mean_embeddings[k] for k in labels])
-    cos_sim = cosine_similarity(mat)
+    mat = np.vstack([mean_embeddings[k] for k in labels]).astype(np.float32)
+    cos_sim = compute_cosine_similarity_matrix(mat)
     df_sim = pd.DataFrame(cos_sim, index=labels, columns=labels)
     out_csv = os.path.join(TABLE_DIR, "esm2_cosine_similarity_matrix.csv")
     df_sim.to_csv(out_csv)
-    print(f"[+] Saved 12x12 ESM-2 Cosine Similarity Matrix to: {out_csv}")
+    print(f"[+] Saved {len(labels)}x{len(labels)} ESM-2 Cosine Similarity Matrix to: {out_csv}")
 
-    flank_vectors = []
+    flank_vectors: list[npt.NDArray[np.float32]] = []
     flank_meta: list[tuple[str, int]] = []
     for variant in [
         "ATXN2_PolyQ_Flank_WT_22Q",
@@ -100,29 +114,36 @@ def main() -> None:
         emb = per_residue_embeddings[variant]
         up_flank = emb[:26]
         down_flank = emb[-25:]
-        combined_flank = np.vstack([up_flank, down_flank])
+        combined_flank = np.vstack([up_flank, down_flank]).astype(np.float32)
         flank_vectors.append(combined_flank)
-        flank_meta.append((variant.replace("ATXN2_PolyQ_Flank_", ""), int(combined_flank.shape[0])))
+        flank_meta.append((variant.replace("ATXN2_PolyQ_Flank_", ""), combined_flank.shape[0]))
 
-    all_flanks = np.vstack(flank_vectors)
-    pca = PCA(n_components=2)
-    coords_2d = pca.fit_transform(all_flanks)
+    all_flanks = np.vstack(flank_vectors).astype(np.float32)
+    coords_2d, pc1_var, pc2_var = compute_pca_2d(all_flanks)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 7), dpi=300)
 
-    sns.heatmap(
-        df_sim,
-        annot=True,
-        fmt=".2f",
-        cmap="YlGnBu",
-        ax=ax1,
-        annot_kws={"size": 7.5},
-        cbar_kws={"label": "Cosine Similarity"},
-    )
-    ax1.set_title("A. ESM-2 (1280-D) Target vs. Off-Target Similarity Matrix", fontweight="bold")
-    ax1.tick_params(axis="x", rotation=45, labelsize=8)
-    ax1.tick_params(axis="y", labelsize=8)
+    # Panel A: Native Matplotlib Annotated Heatmap
+    im = ax1.imshow(cos_sim, cmap="YlGnBu", vmin=float(np.min(cos_sim)), vmax=1.0)
+    cbar = fig.colorbar(im, ax=ax1, fraction=0.046, pad=0.04)
+    cbar.set_label("Cosine Similarity")
 
+    n_items = len(labels)
+    ax1.set_xticks(np.arange(n_items))
+    ax1.set_yticks(np.arange(n_items))
+    ax1.set_xticklabels(labels, rotation=45, ha="right", fontsize=7.5)
+    ax1.set_yticklabels(labels, fontsize=7.5)
+
+    threshold = (float(np.min(cos_sim)) + 1.0) / 2.0
+    for i in range(n_items):
+        for j in range(n_items):
+            val = float(cos_sim[i, j])
+            txt_color = "white" if val > threshold else "black"
+            ax1.text(j, i, f"{val:.2f}", ha="center", va="center", color=txt_color, fontsize=6.5)
+
+    ax1.set_title("A. ESM-2 (1280-D) Target vs. Off-Target Similarity Matrix", fontweight="bold")
+
+    # Panel B: Flanking Residue PCA Trajectory
     idx = 0
     palette = {"WT_22Q": "#1f78b4", "ALS_31Q": "#ff7f00", "SCA2_45Q": "#e31a1c"}
     for var_label, count in flank_meta:
@@ -144,7 +165,7 @@ def main() -> None:
 
     ax2.set_title(
         f"B. ESM-2 Contextual Shift on PolyQ-Flanking Residues (22Q -> 45Q)\n"
-        f"(PC1: {pca.explained_variance_ratio_[0]*100:.1f}%, PC2: {pca.explained_variance_ratio_[1]*100:.1f}%)",
+        f"(PC1: {pc1_var * 100:.1f}%, PC2: {pc2_var * 100:.1f}%)",
         fontweight="bold",
     )
     ax2.set_xlabel("ESM-2 Principal Component 1")
