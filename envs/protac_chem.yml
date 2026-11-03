@@ -1,0 +1,28 @@
+name: protac_chem
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - rdkit>=2023.09
+  - openbabel>=3.1.1
+  - biopython>=1.81
+  - openmm
+  - pdbfixer
+  - mdanalysis
+  - pymol-open-source
+  - numpy<2.0
+  - scipy
+  - pandas
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - jupyterlab
+  - requests
+  - tqdm
+  - pip:
+      - deepchem>=2.7.1
+      - tensorflow-cpu
+      - meeko
+      - prolif

@@ -1,0 +1,5 @@
+Complex_ID,Control_Type,PROTAC,MW,cLogP,TPSA,HBD,HBA,RotBonds,Linker_Heavy_Atoms,DeepPROTACs_Prob,SE3_PROTACs_Prob,Inference_Status
+POS_5T35_MZ1_VHL,Positive (+ve),MZ1,1058.8,6.01,210.6,5,14,24,13,,,NOT_RUN
+POS_6BOY_dBET6_CRBN,Positive (+ve),dBET6,810.4,6.51,171.9,3,9,14,11,,,NOT_RUN
+NEG_6BOY_NMe_dBET6_DeadE3,Negative (-ve: Dead E3 Epimer),dBET6-N-Methyl (Inactive),824.4,6.85,163.1,2,9,14,11,,,NOT_RUN
+NEG_5T35_ClashLinker_C1,Negative (-ve: Steric Clash Linker),MZ1-C1-Clash,912.6,5.91,182.9,5,11,14,3,,,NOT_RUN

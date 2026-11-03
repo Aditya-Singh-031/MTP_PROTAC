@@ -1,0 +1,33 @@
+name: protac_dl
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch=2.3.0
+  - torchvision
+  - pytorch-cuda=11.8
+  - rdkit>=2023.09
+  - openbabel>=3.1.1
+  - networkx=3.3
+  - numpy=1.24.4
+  - scipy=1.10.1
+  - pandas
+  - scikit-learn
+  - pyyaml
+  - tqdm
+  - jupyterlab
+  - matplotlib
+  - pip:
+      - --find-links https://data.pyg.org/whl/torch-2.3.0+cu118.html
+      - torch-geometric==2.5.2
+      - torch-scatter==2.1.2
+      - torch-sparse
+      - torch-cluster
+      - torch-spline-conv
+      - fair-esm
+      - e3nn
+      - biopython

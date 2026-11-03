@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Ataxin-2 (Q99700) True 3D Cartoon Ribbons (AlphaFold)</title>
+  <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8f9fa; margin: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1300px; margin: auto; }
+    .card { background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 14px; }
+    h3 { margin: 0 0 8px 0; font-size: 16px; color: #1B4F72; }
+    .viewer { width: 100%; height: 380px; position: relative; }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center;">True AlphaFold 3D Cartoon Ribbons — Human Ataxin-2 (UniProt: Q99700)</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. Full-Length Ataxin-2 (1,313 aa): Unstructured IDR (Grey) vs. Folded Core</h3>
+      <div id="v1" class="viewer"></div>
+    </div>
+    <div class="card">
+      <h3>2. Zoomed N-Terminal Region: PolyQ (Red) + LSm (Slate) + LSm-AD (Blue)</h3>
+      <div id="v2" class="viewer"></div>
+    </div>
+  </div>
+  <script>
+    fetch("https://alphafold.ebi.ac.uk/files/AF-Q99700-F1-model_v4.pdb")
+      .then(r => r.text())
+      .then(pdbData => {
+        // Viewer 1: Full length
+        let v1 = $3Dmol.createViewer("v1", {backgroundColor: "white"});
+        v1.addModel(pdbData, "pdb");
+        v1.setStyle({}, {cartoon: {color: "#dcdde1", opacity: 0.45}});
+        v1.setStyle({resi: "166-187"}, {cartoon: {color: "#e74c3c", thickness: 0.6}});
+        v1.setStyle({resi: "254-345"}, {cartoon: {color: "#576574"}});
+        v1.setStyle({resi: "353-475"}, {cartoon: {color: "#2980b9"}});
+        v1.setStyle({resi: "908-925"}, {cartoon: {color: "#8e44ad", thickness: 0.6}});
+        v1.zoomTo();
+        v1.render();
+
+        // Viewer 2: Clean isolated LSm (Beta-Barrel) vs LSm-AD (Alpha-Helices)
+        let v2 = $3Dmol.createViewer("v2", {backgroundColor: "white"});
+        v2.addModel(pdbData, "pdb");
+        v2.setStyle({}, {cartoon: {hidden: true}});
+        v2.setStyle({resi: "254-345"}, {cartoon: {color: "#576574", arrows: true}});
+        v2.setStyle({resi: "346-352"}, {cartoon: {color: "#bdc3c7"}});
+        v2.setStyle({resi: "353-475"}, {cartoon: {color: "#2980b9", tubes: false}});
+        v2.addSurface($3Dmol.SurfaceType.VDW, {opacity: 0.25, color: "#2980b9"}, {resi: "353-475"});
+        v2.zoomTo({resi: "254-475"});
+        v2.render();
+      });
+  </script>
+</body>
+</html>
