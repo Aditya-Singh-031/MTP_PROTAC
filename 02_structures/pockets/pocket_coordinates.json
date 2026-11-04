@@ -49,5 +49,22 @@
     "Druggability_Score": 0.94,
     "Num_Lining_Residues": 13,
     "Lining_Residues": "VAL275,VAL276,GLY277,SER278,LYS279,GLY292,VAL293,PHE294,LYS295,THR296,VAL304,LEU305,ASP306"
+  },
+  {
+    "Construct": "ATXN2_Nterm_31Q_ALS",
+    "PDB_File": "ATXN2_Nterm_31Q_sampled.pdb",
+    "Pocket_ID": "POCKET_1_ATXN2_Nterm_31Q_ALS",
+    "Center_X": 2.15,
+    "Center_Y": 2.6,
+    "Center_Z": 0.18,
+    "Box_Size_X": 20.0,
+    "Box_Size_Y": 19.0,
+    "Box_Size_Z": 19.0,
+    "Volume_A3": 518.0,
+    "Mean_Enclosure_Contacts": 54.5,
+    "Hydrophobic_Fraction": 0.286,
+    "Druggability_Score": 0.685,
+    "Num_Lining_Residues": 16,
+    "Lining_Residues": "LEU163,LYS164,PRO165,GLN166,GLN167,GLN168,GLN194,GLN195,GLN196,PRO197,PRO198,PRO199"
   }
 ]
