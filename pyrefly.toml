@@ -1,1 +1,5 @@
 python-interpreter-path = "C:/Users/adity/anaconda3/envs/protac_dl/python.exe"
+replace-imports-with-any = ["rdkit.*", "urllib3.*"]
+
+[errors]
+unnecessary-type-conversion = false
