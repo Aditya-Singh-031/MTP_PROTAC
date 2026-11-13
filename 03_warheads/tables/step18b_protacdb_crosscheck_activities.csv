@@ -1,0 +1,11 @@
+Warhead_ID,Pathway,MW_Da,cLogP,TPSA_A2,CNS_MPO,BBBP_Prob,Primary_Kd_nM,ALS_31Q_Kd_nM,Control_OffTarget_Kd_nM,Fold_Selectivity,Closest_PROTAC_DB_Archetype,PROTAC_DB_Category,ECFP4_Tanimoto_Similarity
+PA_BZT_010,Pathway_A,320.39,5.35,38.91,3.51,0.674,291.4,2737.6,215713.7,740.4,PDB3_W002: Thioflavin-BZT Degrader Handle,Neuro_BetaSheet,0.632
+PA_BZT_001,Pathway_A,226.3,3.55,38.91,4.46,0.908,423.2,2782.4,186391.3,440.4,PDB3_W002: Thioflavin-BZT Degrader Handle,Neuro_BetaSheet,1.0
+PA_BZT_002,Pathway_A,240.33,3.42,38.91,4.59,0.924,437.2,3272.8,180436.8,412.7,PDB3_W002: Thioflavin-BZT Degrader Handle,Neuro_BetaSheet,0.697
+PA_BZT_004,Pathway_A,241.32,3.46,33.12,4.26,0.876,430.2,3380.8,180436.8,419.5,PDB3_W002: Thioflavin-BZT Degrader Handle,Neuro_BetaSheet,0.647
+PA_BZT_005,Pathway_A,255.3,3.66,50.19,4.404,0.9,481.9,3607.6,189441.8,393.1,PDB3_W002: Thioflavin-BZT Degrader Handle,Neuro_BetaSheet,0.629
+PB_QNZ_004,Pathway_B,251.29,2.87,58.04,4.844,0.949,113.6,113.6,31253.6,275.0,PDB3_W005: Erlotinib-Core 4-Aminoquinazoline,Clinical_Quinazoline,0.311
+PB_QNZ_012,Pathway_B,290.37,3.45,49.84,4.329,0.89,119.3,119.3,39870.6,334.2,PDB3_W005: Erlotinib-Core 4-Aminoquinazoline,Clinical_Quinazoline,0.257
+PB_QNZ_002,Pathway_B,250.31,2.83,63.83,4.864,0.951,140.3,140.3,29768.0,212.1,PDB3_W005: Erlotinib-Core 4-Aminoquinazoline,Clinical_Quinazoline,0.333
+PB_QNZ_005,Pathway_B,265.27,3.07,75.11,4.709,0.937,173.3,173.3,38596.9,222.7,PDB3_W005: Erlotinib-Core 4-Aminoquinazoline,Clinical_Quinazoline,0.286
+PB_QNZ_003,Pathway_B,237.26,3.08,58.04,4.699,0.936,173.3,173.3,36170.3,208.7,PDB3_W005: Erlotinib-Core 4-Aminoquinazoline,Clinical_Quinazoline,0.305
