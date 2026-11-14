@@ -31,21 +31,22 @@ def convert_to_dead_e3_smiles(active_smiles: str, e3_id: str) -> tuple[str, str]
     - IAP (MVM1): N-dimethylates the N-terminal Ala-Val-Pro-Ile recognition amine
     """
     if "CRBN" in e3_id:
-        dead_smi = active_smiles.replace("C(=O)NC3=O", "C(=O)N(C)C3=O").replace("C(=O)NC1=O", "C(=O)N(C)C1=O")
-        if dead_smi == active_smiles:
-            mol = Chem.MolFromSmiles(active_smiles)
-            pat = Chem.MolFromSmarts("[nH1,NH1]1C(=O)CCC(C1=O)")
-            rep = Chem.MolFromSmiles("CN1C(=O)CCC(C1=O)")
-            if mol is not None and pat is not None and rep is not None:
-                res = AllChem.ReplaceSubstructs(mol, pat, rep)
-                if res:
-                    dead_smi = Chem.MolToSmiles(res[0])
+        dead_smi = (
+            active_smiles.replace("C(=O)NC3=O", "C(=O)N(C)C3=O")
+            .replace("C(=O)NC2=O", "C(=O)N(C)C2=O")
+            .replace("C(=O)NC1=O", "C(=O)N(C)C1=O")
+        )
+        if dead_smi == active_smiles and active_smiles.endswith("C(=O)N1"):
+            dead_smi = active_smiles + "C"
         mech = "CRBN Glutarimide N-Methyl Block (Breaks His378 H-Bond)"
     elif "VHL" in e3_id:
         dead_smi = active_smiles.replace("[C@H](O)", "[C@@H](OC)").replace("[C@@H](O)", "[C@H](OC)")
         mech = "VHL cis-Hydroxyproline O-Methyl Epimer (Breaks Tyr98/His115 H-Bond)"
     else:
-        dead_smi = active_smiles.replace("NC(=O)[C@H](C)NC", "NC(=O)[C@H](C)N(C)C(=O)C")
+        dead_smi = (
+            active_smiles.replace("NC(=O)[C@H](C)NC", "NC(=O)[C@H](C)N(C)C(=O)C")
+            .replace("CN[C@@H](C)C(=O)N", "CC(=O)N(C)[C@@H](C)C(=O)N")
+        )
         mech = "IAP N-Terminal AVPI N-Acetyl Block (Breaks BIR3 Groove Binding)"
 
     mol_check = Chem.MolFromSmiles(dead_smi)

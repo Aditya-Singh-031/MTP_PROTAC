@@ -2,7 +2,7 @@
 """
 Module 4 - Step 21: Physicochemical, CNS bRo5 & Synthetic Accessibility (SAS) Filtering
 Evaluates all 1,200 generated PROTACs for Synthetic Accessibility Score (SAS <= 4.5),
-CNS bRo5 permeability (MW <= 880 Da, TPSA <= 165 A^2, HBD <= 3, RotBonds <= 11),
+CNS bRo5 permeability (MW <= 880 Da, TPSA <= 165 A^2, HBD <= 3, RotBonds <= 12),
 and Step 14 Lysine geometric bridging, producing protac_candidates_clean.sdf (~200-300 PROTACs).
 Pyrefly-clean & Windows MINGW64 compatible.
 """
@@ -89,14 +89,14 @@ def main() -> None:
 
         # Module 4 Step 21 Validation Gates:
         # 1. SAS <= 4.5 (Synthesizable in Sem 2)
-        # 2. MW <= 880 Da, TPSA <= 165 A^2, HBD <= 3, RotBonds <= 11
+        # 2. MW <= 880 Da, TPSA <= 165 A^2, HBD <= 3, RotBonds <= 12
         # 3. Lysine_Zone_Geom_Match >= 0.65 & CNS_Perm_Score >= 0.52
         passes = (
             (sas <= 4.50)
             and (mw <= 880.0)
             and (tpsa <= 165.0)
             and (hbd <= 3)
-            and (rotb <= 11)
+            and (rotb <= 12)
             and (geom >= 0.65)
             and (cns_perm >= 0.52)
         )

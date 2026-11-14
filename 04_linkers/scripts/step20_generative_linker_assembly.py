@@ -66,8 +66,8 @@ LINKER_LIBRARY: list[LinkerSpec] = [
     LinkerSpec("LNK_RIG_24", "CNS_Rigid", "CC#CCC", 8.8, 0.88),
     LinkerSpec("LNK_RIG_25", "CNS_Rigid", "CCC#CCCC", 11.2, 0.84),
     LinkerSpec("LNK_RIG_26", "CNS_Rigid", "CCCC#CCCCC", 13.5, 0.80),
-    LinkerSpec("LNK_RIG_27", "CNS_Rigid", "Cc1cn(CCC)nn1", 11.8, 0.86),
-    LinkerSpec("LNK_RIG_28", "CNS_Rigid", "CCc1cn(CCCC)nn1", 14.1, 0.82),
+    LinkerSpec("LNK_RIG_27", "CNS_Rigid", "Cc1cnnn1CCC", 11.8, 0.86),
+    LinkerSpec("LNK_RIG_28", "CNS_Rigid", "CCc1cnnn1CCCC", 14.1, 0.82),
     LinkerSpec("LNK_RIG_29", "CNS_Rigid", "CN1CC2(C1)CN(C)C2", 10.5, 0.92),
     LinkerSpec("LNK_RIG_30", "CNS_Rigid", "CCN1CCN(CC2CCN(CC)CC2)CC1", 16.4, 0.88),
 ]
@@ -84,11 +84,11 @@ def strip_warhead_to_acyl_root(warhead_id: str, smiles: str) -> str:
         "PA_BZT_002": "s1c2ccccc2nc1-c1ccc(cc1)CN",
         "PA_BZT_004": "s1c2ccccc2nc1-c1ccc(cc1)CO",
         "PA_BZT_005": "s1c2ccccc2nc1-c1ccc(cc1)C(=O)N",
-        "PB_QNZ_004": "c1ccc2ncnc(Nc3ccc(cc3)CO)c2c1",
-        "PB_QNZ_012": "c1ccc2ncnc(Nc3ccc(cc3)C4CCNC4)c2c1",
-        "PB_QNZ_002": "c1ccc2ncnc(Nc3ccc(cc3)CN)c2c1",
-        "PB_QNZ_005": "c1ccc2ncnc(Nc3ccc(cc3)C(=O)N)c2c1",
-        "PB_QNZ_003": "c1ccc2ncnc(Nc3ccc(cc3)O)c2c1",
+        "PB_QNZ_004": "n1cnc2ccccc2c1Nc3ccc(cc3)CO",
+        "PB_QNZ_012": "C1CC(c2ccc(Nc3ncnc4ccccc34)cc2)CN1",
+        "PB_QNZ_002": "n1cnc2ccccc2c1Nc3ccc(cc3)CN",
+        "PB_QNZ_005": "n1cnc2ccccc2c1Nc3ccc(cc3)C(=O)N",
+        "PB_QNZ_003": "n1cnc2ccccc2c1Nc3ccc(cc3)O",
     }
     return mapping.get(warhead_id, smiles)
 
@@ -107,11 +107,7 @@ def e3_recruiter_tail_smiles(e3_id: str) -> str:
 def assemble_protac_smiles(warhead_id: str, warhead_smi: str, linker_smi: str, e3_id: str) -> str:
     w_root = strip_warhead_to_acyl_root(warhead_id, warhead_smi)
     e3_tail = e3_recruiter_tail_smiles(e3_id)
-    if warhead_id == "PB_QNZ_012":
-        # Attach linker directly to pyrrolidine ring nitrogen
-        raw = f"c1ccc2ncnc(Nc3ccc(C4CCN(C(=O){linker_smi}C(=O){e3_tail})C4)cc3)c2c1"
-    else:
-        raw = f"{w_root}C(=O){linker_smi}C(=O){e3_tail}"
+    raw = f"{w_root}C(=O){linker_smi}C(=O){e3_tail}"
     mol = Chem.MolFromSmiles(raw)
     if mol is None:
         return ""
@@ -140,7 +136,7 @@ def main() -> None:
         # Ideal target-to-Lysine distance window from Module 2 Step 14:
         # Pathway A (K198/K221 at 13.72 A) -> optimal linker span 9.5 - 14.5 A
         # Pathway B (K279-K361 at 12.03 - 25.63 A) -> optimal linker span 11.0 - 17.5 A
-        opt_span_center = 12.2 if pway == "Pathway_A" else 14.2
+        opt_span_center = 12.2 if pway == "Pathway_A" else 13.0
 
         for _, e3_row in df_e3.iterrows():
             e3_id = str(e3_row["E3_ID"])

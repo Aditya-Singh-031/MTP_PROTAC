@@ -1,0 +1,5 @@
+E3_ID,E3_Gene,UniProt_ID,Source_PDB,Ligand_Name,SMILES,MW_Da,cLogP,TPSA_A2,HBD,HBA,RotBonds,Brain_Expression_Profile,Pocket_PDB_File
+E3_CRBN_POM,CRBN,Q96SW2,6BOY,Pomalidomide (4-NH2),Nc1cccc2C(=O)N(C3CCC(=O)NC3=O)C(=O)c12,273.25,-0.33,109.57,2,5,1,High (Cerebellar Purkinje & Motor Cortex),E3_CRBN_POM_pocket.pdb
+E3_CRBN_LEN,CRBN,Q96SW2,6BOY,Lenalidomide (Low-TPSA CNS IMiD),Nc1cccc2C(=O)N(C3CCC(=O)NC3=O)Cc12,259.26,0.03,92.5,2,4,1,High (Superior BBBP Lower TPSA Variant),E3_CRBN_LEN_pocket.pdb
+E3_VHL_VH032,VHL,P40337,5T35,VH032 (Hydroxyproline VHL Recruiter),CC1=C(C=CC(=C1)CNC(=O)[C@@H]2C[C@H](CN2C(=O)[C@H](C(C)(C)C)N)O)C3=C(N=CS3)C,444.6,2.38,108.55,3,6,5,Moderate (Ubiquitous / High Ternary Cooperativity),E3_VHL_VH032_pocket.pdb
+E3_IAP_MVM1,XIAP_cIAP1,P98170,5T35,AVPI-Mimetic CNS IAP Recruiter (ProMeta),CNC([C@H](C)C(=O)N[C@@H](C1CCCCC1)C(=O)N2CCC[C@H]2C(=O)Nc3ccccc3)=O,442.56,2.06,107.61,3,4,7,High (Neuronal Cytoplasmic & Stress-Granule Enriched),E3_IAP_MVM1_pocket.pdb
