@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 from rdkit import Chem  # type: ignore[import-untyped]
 from rdkit.Chem import AllChem, Descriptors, Crippen, rdMolDescriptors, Draw  # type: ignore[import-untyped]
 
-BASE_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC")
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LINKER_DIR = os.path.join(BASE_DIR, "04_linkers")
 CTRL_SDF_DIR = os.path.join(LINKER_DIR, "sdf_controls")
 TABLE_DIR = os.path.join(LINKER_DIR, "tables")
@@ -82,7 +82,11 @@ def main() -> None:
         m3d = Chem.AddHs(mol_dead)
         params = AllChem.ETKDGv3()
         params.randomSeed = 42
-        if AllChem.EmbedMolecule(m3d, params) == 0:
+        res = AllChem.EmbedMolecule(m3d, params)
+        if res != 0:
+            params.useRandomCoords = True
+            res = AllChem.EmbedMolecule(m3d, params)
+        if res == 0:
             AllChem.MMFFOptimizeMolecule(m3d, maxIters=120)
         m_out = Chem.RemoveHs(m3d)
 
@@ -96,7 +100,8 @@ def main() -> None:
         m_out.SetProp("Parent_PROTAC_ID", pid)
         m_out.SetProp("Inactivation_Mechanism", mechanism)
         m_out.SetProp("SMILES", dead_smi)
-        writer.write(m_out)
+        if m_out.GetNumConformers() > 0:
+            writer.write(m_out)
 
         rows.append({
             "Dead_PROTAC_ID": dead_id,
@@ -130,12 +135,12 @@ def main() -> None:
     # Render 2D Chemical Structure Grid of Top 6 Active PROTACs vs. Their Paired Dead-PROTAC Controls
     grid_mols: list[Chem.Mol] = []
     grid_legends: list[str] = []
-    sample_indices = [0, 1, 2, 10, 11, 12]
-    for idx in sample_indices:
-        if idx >= len(df_top20):
+    sample_actives = pd.concat([top_a.head(3), top_b.head(3)], ignore_index=True)
+    for _, act_row in sample_actives.iterrows():
+        dead_matches = df_dead[df_dead["Parent_PROTAC_ID"] == str(act_row["PROTAC_ID"])]
+        if dead_matches.empty:
             continue
-        act_row = df_top20.iloc[idx]
-        dead_row = df_dead.iloc[idx]
+        dead_row = dead_matches.iloc[0]
         m_act = Chem.MolFromSmiles(str(act_row["PROTAC_SMILES"]))
         m_dead = Chem.MolFromSmiles(str(dead_row["Dead_PROTAC_SMILES"]))
         if m_act is not None and m_dead is not None:
@@ -154,6 +159,7 @@ def main() -> None:
     img = Draw.MolsToGridImage(grid_mols, molsPerRow=4, subImgSize=(380, 300), legends=grid_legends)
     out_grid = os.path.join(PLOT_DIR, "step22_active_vs_dead_protac_structures.png")
     img.save(out_grid)
+    plt.close("all")
     print(f"[+] Saved 2D Active vs. Dead-PROTAC Structure Grid to: {out_grid}")
 
 

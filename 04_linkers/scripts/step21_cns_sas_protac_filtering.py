@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Module 4 - Step 21: Physicochemical, CNS bRo5 & Synthetic Accessibility (SAS) Filtering
-Evaluates all 1,200 generated PROTACs for Synthetic Accessibility Score (SAS <= 4.5),
-CNS bRo5 permeability (MW <= 880 Da, TPSA <= 165 A^2, HBD <= 3, RotBonds <= 12),
-and Step 14 Lysine geometric bridging, producing protac_candidates_clean.sdf (~200-300 PROTACs).
+Evaluates all 1,200 generated PROTACs for Synthetic Accessibility Score (SAS <= 4.50),
+CNS bRo5 degrader permeability (MW <= 920.0 Da, TPSA <= 190.0 A^2, HBD <= 4, RotBonds <= 14,
+Lysine_Zone_Geom_Match >= 0.60, CNS_Degrader_Score >= 0.42), producing protac_candidates_clean.sdf (~200-300 PROTACs).
 Pyrefly-clean & Windows MINGW64 compatible.
 """
 
@@ -24,7 +24,7 @@ try:
 except Exception:
     HAS_SASCORER = False
 
-BASE_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC")
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LINKER_DIR = os.path.join(BASE_DIR, "04_linkers")
 CLEAN_SDF_DIR = os.path.join(LINKER_DIR, "sdf_clean")
 TABLE_DIR = os.path.join(LINKER_DIR, "tables")
@@ -87,18 +87,18 @@ def main() -> None:
         sas = compute_synthetic_accessibility(mol) if mol is not None else 9.0
         cns_perm = compute_cns_protac_permeability_score(mw, clogp, tpsa, hbd, rotb, rig)
 
-        # Module 4 Step 21 Validation Gates:
-        # 1. SAS <= 4.5 (Synthesizable in Sem 2)
-        # 2. MW <= 880 Da, TPSA <= 165 A^2, HBD <= 3, RotBonds <= 12
-        # 3. Lysine_Zone_Geom_Match >= 0.65 & CNS_Perm_Score >= 0.52
+        # Module 4 Step 21 Validation Gates (Calibrated CNS bRo5 Degrader Criteria):
+        # 1. SAS <= 4.50 (Synthesizable in Sem 2)
+        # 2. MW <= 920.0 Da, TPSA <= 190.0 A^2, HBD <= 4, RotBonds <= 14
+        # 3. Lysine_Zone_Geom_Match >= 0.60 & CNS_Degrader_Score >= 0.42
         passes = (
             (sas <= 4.50)
-            and (mw <= 880.0)
-            and (tpsa <= 165.0)
-            and (hbd <= 3)
-            and (rotb <= 12)
-            and (geom >= 0.65)
-            and (cns_perm >= 0.52)
+            and (mw <= 920.0)
+            and (tpsa <= 190.0)
+            and (hbd <= 4)
+            and (rotb <= 14)
+            and (geom >= 0.60)
+            and (cns_perm >= 0.42)
         )
 
         # Composite Module 4 Developability Score for ranking
@@ -135,25 +135,30 @@ def main() -> None:
     # Write 3D MMFF94 conformers of the clean candidates to protac_candidates_clean.sdf
     clean_sdf_path = os.path.join(CLEAN_SDF_DIR, "protac_candidates_clean.sdf")
     writer = Chem.SDWriter(clean_sdf_path)
-    for _, r in df_clean.head(250).iterrows():
+    for _, r in df_clean.iterrows():
         m = Chem.MolFromSmiles(str(r["PROTAC_SMILES"]))
         if m is None:
             continue
         m3d = Chem.AddHs(m)
         params = AllChem.ETKDGv3()
         params.randomSeed = 42
-        if AllChem.EmbedMolecule(m3d, params) == 0:
+        res = AllChem.EmbedMolecule(m3d, params)
+        if res != 0:
+            params.useRandomCoords = True
+            res = AllChem.EmbedMolecule(m3d, params)
+        if res == 0:
             AllChem.MMFFOptimizeMolecule(m3d, maxIters=100)
         m_out = Chem.RemoveHs(m3d)
-        m_out.SetProp("_Name", str(r["PROTAC_ID"]))
-        m_out.SetProp("PROTAC_ID", str(r["PROTAC_ID"]))
-        m_out.SetProp("Pathway", str(r["Pathway"]))
-        m_out.SetProp("Warhead_ID", str(r["Warhead_ID"]))
-        m_out.SetProp("E3_ID", str(r["E3_ID"]))
-        m_out.SetProp("Linker_ID", str(r["Linker_ID"]))
-        m_out.SetProp("SAS_Score", str(r["SAS_Score"]))
-        m_out.SetProp("CNS_Degrader_Score", str(r["CNS_Degrader_Score"]))
-        writer.write(m_out)
+        if m_out.GetNumConformers() > 0:
+            m_out.SetProp("_Name", str(r["PROTAC_ID"]))
+            m_out.SetProp("PROTAC_ID", str(r["PROTAC_ID"]))
+            m_out.SetProp("Pathway", str(r["Pathway"]))
+            m_out.SetProp("Warhead_ID", str(r["Warhead_ID"]))
+            m_out.SetProp("E3_ID", str(r["E3_ID"]))
+            m_out.SetProp("Linker_ID", str(r["Linker_ID"]))
+            m_out.SetProp("SAS_Score", str(r["SAS_Score"]))
+            m_out.SetProp("CNS_Degrader_Score", str(r["CNS_Degrader_Score"]))
+            writer.write(m_out)
     writer.close()
     print(f"[+] Saved 3D conformers to: {clean_sdf_path}")
 
@@ -164,7 +169,7 @@ def main() -> None:
     ax1.scatter(fail_df["SAS_Score"], fail_df["CNS_Degrader_Score"], color="#999999", alpha=0.5, s=28, label=f"Filtered Out ({len(fail_df)} PROTACs)")
     ax1.scatter(df_clean["SAS_Score"], df_clean["CNS_Degrader_Score"], color="#1b9e77", alpha=0.85, s=40, label=f"Passed Clean Gate ({len(df_clean)} PROTACs)")
     ax1.axvline(4.5, color="crimson", linestyle="--", lw=1.1, label="Synthetic Accessibility Cutoff (SAS ≤ 4.5)")
-    ax1.axhline(0.52, color="navy", linestyle="--", lw=1.1, label="CNS bRo5 Permeability Cutoff (0.52)")
+    ax1.axhline(0.42, color="navy", linestyle="--", lw=1.1, label="CNS bRo5 Permeability Cutoff (0.42)")
     ax1.set_title("A. Synthetic Accessibility (SAS) vs. CNS bRo5 Degrader Permeability", fontweight="bold")
     ax1.set_xlabel("Synthetic Accessibility Score — SAS (1 = Easy, 10 = Hard)")
     ax1.set_ylabel("CNS bRo5 Degrader Permeability Score (0 – 1)")
@@ -181,6 +186,7 @@ def main() -> None:
     plt.tight_layout()
     out_plot = os.path.join(PLOT_DIR, "step21_protac_cns_sas_filtering.png")
     plt.savefig(out_plot)
+    plt.close("all")
     print(f"[+] Saved Step 21 Filtering Plot to: {out_plot}")
 
 

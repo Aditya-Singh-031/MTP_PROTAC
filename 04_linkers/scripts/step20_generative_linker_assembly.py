@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 from rdkit import Chem  # type: ignore[import-untyped]
 from rdkit.Chem import AllChem, Descriptors, Crippen, rdMolDescriptors  # type: ignore[import-untyped]
 
-BASE_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC")
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WARHEAD_CSV = os.path.join(BASE_DIR, "03_warheads", "tables", "step18_top10_warhead_leads.csv")
 LINKER_DIR = os.path.join(BASE_DIR, "04_linkers")
 E3_CSV = os.path.join(LINKER_DIR, "tables", "step19_e3_ligase_panel.csv")
@@ -172,18 +172,23 @@ def main() -> None:
                     m3d = Chem.AddHs(mol)
                     params = AllChem.ETKDGv3()
                     params.randomSeed = 42
-                    if AllChem.EmbedMolecule(m3d, params) == 0:
+                    res = AllChem.EmbedMolecule(m3d, params)
+                    if res != 0:
+                        params.useRandomCoords = True
+                        res = AllChem.EmbedMolecule(m3d, params)
+                    if res == 0:
                         AllChem.MMFFOptimizeMolecule(m3d, maxIters=120)
                     m_clean = Chem.RemoveHs(m3d)
-                    m_clean.SetProp("_Name", pid)
-                    m_clean.SetProp("PROTAC_ID", pid)
-                    m_clean.SetProp("Pathway", pway)
-                    m_clean.SetProp("Warhead_ID", wid)
-                    m_clean.SetProp("E3_ID", e3_id)
-                    m_clean.SetProp("Linker_ID", lnk.linker_id)
-                    m_clean.SetProp("SMILES", p_smi)
-                    writer.write(m_clean)
-                    embedded_sdf_count += 1
+                    if m_clean.GetNumConformers() > 0:
+                        m_clean.SetProp("_Name", pid)
+                        m_clean.SetProp("PROTAC_ID", pid)
+                        m_clean.SetProp("Pathway", pway)
+                        m_clean.SetProp("Warhead_ID", wid)
+                        m_clean.SetProp("E3_ID", e3_id)
+                        m_clean.SetProp("Linker_ID", lnk.linker_id)
+                        m_clean.SetProp("SMILES", p_smi)
+                        writer.write(m_clean)
+                        embedded_sdf_count += 1
 
                 rows.append({
                     "PROTAC_ID": pid,
@@ -244,6 +249,7 @@ def main() -> None:
     plt.tight_layout()
     out_plot = os.path.join(PLOT_DIR, "step20_generated_protac_space.png")
     plt.savefig(out_plot)
+    plt.close("all")
     print(f"[+] Saved Step 20 PROTAC Chemical Space Plot to: {out_plot}")
 
 

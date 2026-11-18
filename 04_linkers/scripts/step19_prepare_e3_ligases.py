@@ -18,7 +18,7 @@ from Bio.PDB import PDBParser, PDBIO, Select  # type: ignore[import-untyped]
 from rdkit import Chem  # type: ignore[import-untyped]
 from rdkit.Chem import AllChem, Descriptors, Crippen, rdMolDescriptors  # type: ignore[import-untyped]
 
-BASE_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC")
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BENCH_DIR = os.path.join(BASE_DIR, "00_benchmarks")
 LINKER_DIR = os.path.join(BASE_DIR, "04_linkers")
 E3_DIR = os.path.join(LINKER_DIR, "e3_pockets")
@@ -150,7 +150,11 @@ def main() -> None:
         mol_3d = Chem.AddHs(mol)
         params = AllChem.ETKDGv3()
         params.randomSeed = 101
-        if AllChem.EmbedMolecule(mol_3d, params) == 0:
+        res = AllChem.EmbedMolecule(mol_3d, params)
+        if res != 0:
+            params.useRandomCoords = True
+            res = AllChem.EmbedMolecule(mol_3d, params)
+        if res == 0:
             AllChem.MMFFOptimizeMolecule(mol_3d, maxIters=250)
         mol_out = Chem.RemoveHs(mol_3d)
 
@@ -169,7 +173,8 @@ def main() -> None:
         mol_out.SetProp("MW", str(mw))
         mol_out.SetProp("cLogP", str(clogp))
         mol_out.SetProp("TPSA", str(tpsa))
-        writer.write(mol_out)
+        if mol_out.GetNumConformers() > 0:
+            writer.write(mol_out)
 
         rows.append({
             "E3_ID": spec.e3_id,
@@ -222,6 +227,7 @@ def main() -> None:
     plt.tight_layout()
     out_plot = os.path.join(PLOT_DIR, "step19_e3_ligase_budget.png")
     plt.savefig(out_plot)
+    plt.close("all")
     print(f"[+] Saved Step 19 E3 Ligase Budget Plot to: {out_plot}")
 
 
