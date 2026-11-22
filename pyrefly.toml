@@ -1,5 +1,6 @@
-python-interpreter-path = "C:/Users/adity/anaconda3/envs/protac_dl/python.exe"
-replace-imports-with-any = ["rdkit.*", "urllib3.*"]
+﻿python-interpreter-path = "C:/Users/adity/anaconda3/envs/protac_dl/python.exe"
+replace-imports-with-any = ["rdkit.*", "urllib3.*", "torch", "torch.*"]
 
 [errors]
 unnecessary-type-conversion = false
+no-matching-overload = false
