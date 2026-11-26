@@ -146,6 +146,8 @@ def pdbqt_top_pose_to_rdkit_mol(out_pdbqt: str, template_mol: Chem.Mol, wid: str
         except Exception:
             pass
 
+    if os.path.exists(top_sdf):
+        os.remove(top_sdf)
     if docked is None or docked.GetNumConformers() == 0:
         raise RuntimeError(f"Failed to convert docked Vina pose to sanitized 3D RDKit Mol for {wid}: {out_pdbqt}")
     return docked

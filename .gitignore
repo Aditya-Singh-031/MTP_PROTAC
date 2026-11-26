@@ -3,6 +3,7 @@
 /models
 /.agents
 /tools
+/03_warheads/vina_work
 *.pyc
 *.pkl.gz
 **/__pycache__/

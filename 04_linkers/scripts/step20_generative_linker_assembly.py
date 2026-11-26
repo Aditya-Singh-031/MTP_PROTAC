@@ -139,29 +139,35 @@ def attach_warhead_connector(warhead_smi: str, sub_id: str) -> tuple[str, str]:
 
     # 1. Carboxylic acid -> amide (-C(=O)OH -> -C(=O)NH-[*:1])
     if "COOH" in sub_id:
-        rxn = AllChem.ReactionFromSmarts("[C:1](=[O:2])[OX2H1]>>[C:1](=[O:2])N[*:1]")
+        rxn = AllChem.ReactionFromSmarts("[C:10](=[O:11])[OX2H1]>>[C:10](=[O:11])N[*]")
         prods = rxn.RunReactants((mol,))
         if prods:
             p = prods[0][0]
             Chem.SanitizeMol(p)
+            for a in p.GetAtoms():
+                a.SetAtomMapNum(1 if a.GetAtomicNum() == 0 else 0)
             return Chem.MolToSmiles(p, canonical=True), "Amide_from_Acid"
 
     # 2. Hydroxyl (-OH, -CH2OH, -OCH2CH2OH) -> metabolically stable carbamate (-O-C(=O)NH-[*:1])
     if ("OH" in sub_id) and ("COOH" not in sub_id):
-        rxn = AllChem.ReactionFromSmarts("[OX2H1;!$(OC=O):1]>>[O:1]C(=O)N[*:1]")
+        rxn = AllChem.ReactionFromSmarts("[OX2H1;!$(OC=O):10]>>[O:10]C(=O)N[*]")
         prods = rxn.RunReactants((mol,))
         if prods:
             p = prods[0][0]
             Chem.SanitizeMol(p)
+            for a in p.GetAtoms():
+                a.SetAtomMapNum(1 if a.GetAtomicNum() == 0 else 0)
             return Chem.MolToSmiles(p, canonical=True), "Carbamate_from_OH"
 
     # 3. Aryl-Br -> direct C-C coupling
     if "BR" in sub_id:
-        rxn = AllChem.ReactionFromSmarts("[c:1][Br]>>[c:1][*:1]")
+        rxn = AllChem.ReactionFromSmarts("[c:10][Br]>>[c:10][*]")
         prods = rxn.RunReactants((mol,))
         if prods:
             p = prods[0][0]
             Chem.SanitizeMol(p)
+            for a in p.GetAtoms():
+                a.SetAtomMapNum(1 if a.GetAtomicNum() == 0 else 0)
             return Chem.MolToSmiles(p, canonical=True), "CrossCoupled_from_ArBr"
 
     # 4. Aliphatic/cyclic secondary or primary amine -> stable amide (-N-C(=O)-[*:1])
