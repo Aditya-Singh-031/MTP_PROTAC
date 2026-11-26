@@ -1,0 +1,2 @@
+Construct,PDB_File,Rank,P2Rank_Score,P2Rank_Probability,SAS_Points,Surf_Atoms,Center_X,Center_Y,Center_Z,Residue_IDs
+ATXN2_LSm_LSmAD_PathwayB,ATXN2_LSm_LSmAD_WT_sampled.pdb,1,2.28,0.057,26,14,-14.795,13.228,16.267,A_268 A_271 A_272 A_301 A_303 A_335 A_338 A_340

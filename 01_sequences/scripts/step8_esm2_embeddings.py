@@ -15,11 +15,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from Bio import SeqIO
 
-SEQ_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC/01_sequences")
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SEQ_DIR = os.path.join(BASE_DIR, "01_sequences")
 FASTA_DIR = os.path.join(SEQ_DIR, "fasta_constructs")
 TABLE_DIR = os.path.join(SEQ_DIR, "tables")
 EMB_DIR = os.path.join(SEQ_DIR, "esm2_embeddings")
-PLOT_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC/07_plots")
+PLOT_DIR = os.path.join(BASE_DIR, "07_plots")
 
 os.makedirs(FASTA_DIR, exist_ok=True)
 os.makedirs(TABLE_DIR, exist_ok=True)
@@ -175,6 +176,7 @@ def main() -> None:
     plt.tight_layout()
     out_plot = os.path.join(PLOT_DIR, "step8_esm2_embedding_analysis.png")
     plt.savefig(out_plot)
+    plt.close("all")
     print(f"[+] Saved ESM-2 Embedding Analysis Plot to: {out_plot}")
 
 

@@ -1,0 +1,36 @@
+[INFO] Console - predicting pockets for proteins from dataset [ATXN2_LSm_LSmAD_WT_sampled.pdb]
+[INFO] PredictPocketsRoutine - outdir: C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pockets\p2rank_runs\ATXN2_LSm_LSmAD_PathwayB
+[INFO] Model - Loading model from directory (v3 format): C:\Users\adity\MTP_ATXN2_PROTAC\tools\p2rank\p2rank_2.5.1/models/default
+[INFO] FeatureSetup - enabledFeatures: [chem, volsite, protrusion, bfactor, atom_table]
+[INFO] Dataset - processing dataset [ATXN2_LSm_LSmAD_WT_sampled.pdb] using 0 threads
+[INFO] Dataset - 
+------------------------------------------------------------------------------------------------------------------------
+processing [ATXN2_LSm_LSmAD_WT_sampled.pdb] (1/1)
+------------------------------------------------------------------------------------------------------------------------
+
+[INFO] Console - processing [ATXN2_LSm_LSmAD_WT_sampled.pdb] (1/1)
+[INFO] Protein - loading protein [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pdb_sampled\ATXN2_LSm_LSmAD_WT_sampled.pdb]
+[INFO] PdbUtils - loading file [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pdb_sampled\ATXN2_LSm_LSmAD_WT_sampled.pdb]
+[INFO] Struct - all groups in chain A: 222
+[INFO] Struct - all groups in chain A: 222
+[INFO] Struct - 222 groups in chain A
+[INFO] Protein - structure atoms: 1756
+[INFO] Protein - protein   atoms: 1726
+[INFO] Protein - ignoring ligands
+[INFO] FeatureSetup - enabledFeatures: [chem, volsite, protrusion, bfactor, atom_table]
+[INFO] Protein - SAS points: 6543
+[INFO] Protein - exposed protein atoms: 1536 of 1726
+[INFO] SLinkClusterer - clustering [7] elements
+[INFO] SLinkClusterer - clusters: [id:0( 1 ), id:6( 6 )]
+[INFO] SLinkClusterer - clusters together: 7 / 7
+[INFO] PocketPredictor - PREDICTING POCKETS.... ====================================
+[INFO] PocketPredictor - SAS POINTS: 6543
+[INFO] PocketPredictor - LIGANDABLE POINTS: 7
+[INFO] PocketPredictor - CLUSTERS: 2
+[INFO] PocketPredictor - FILTERED CLUSTERS: 1
+[INFO] PocketPredictor - pocket 1 -  surf_atoms:  14   points:   6   score:    2.3
+[INFO] PredictionVisualizer - copying [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pdb_sampled\ATXN2_LSm_LSmAD_WT_sampled.pdb] to [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pockets\p2rank_runs\ATXN2_LSm_LSmAD_PathwayB/visualizations/data/ATXN2_LSm_LSmAD_WT_sampled.pdb]
+[INFO] Console - predicting pockets finished in 0 hours 0 minutes 2.904 seconds
+[INFO] Console - results saved to directory [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pockets\p2rank_runs\ATXN2_LSm_LSmAD_PathwayB]
+[INFO] Console - 
+[INFO] Console - Finished successfully in 0 hours 0 minutes 4.749 seconds.

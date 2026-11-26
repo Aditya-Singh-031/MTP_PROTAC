@@ -1,0 +1,32 @@
+[INFO] Console - predicting pockets for proteins from dataset [CTRL_HTT_PolyQ_Nterm.pdb]
+[INFO] PredictPocketsRoutine - outdir: C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pockets\p2rank_runs\CTRL_HTT_PolyQ_Nterm
+[INFO] Model - Loading model from directory (v3 format): C:\Users\adity\MTP_ATXN2_PROTAC\tools\p2rank\p2rank_2.5.1/models/default
+[INFO] FeatureSetup - enabledFeatures: [chem, volsite, protrusion, bfactor, atom_table]
+[INFO] Dataset - processing dataset [CTRL_HTT_PolyQ_Nterm.pdb] using 0 threads
+[INFO] Dataset - 
+------------------------------------------------------------------------------------------------------------------------
+processing [CTRL_HTT_PolyQ_Nterm.pdb] (1/1)
+------------------------------------------------------------------------------------------------------------------------
+
+[INFO] Console - processing [CTRL_HTT_PolyQ_Nterm.pdb] (1/1)
+[INFO] Protein - loading protein [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pdb_raw\CTRL_HTT_PolyQ_Nterm.pdb]
+[INFO] PdbUtils - loading file [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pdb_raw\CTRL_HTT_PolyQ_Nterm.pdb]
+[INFO] Struct - all groups in chain A: 90
+[INFO] Struct - all groups in chain A: 90
+[INFO] Struct - 90 groups in chain A
+[INFO] Protein - structure atoms: 712
+[INFO] Protein - protein   atoms: 710
+[INFO] Protein - ignoring ligands
+[INFO] FeatureSetup - enabledFeatures: [chem, volsite, protrusion, bfactor, atom_table]
+[INFO] Protein - SAS points: 3332
+[INFO] Protein - exposed protein atoms: 688 of 710
+[INFO] PocketPredictor - PREDICTING POCKETS.... ====================================
+[INFO] PocketPredictor - SAS POINTS: 3332
+[INFO] PocketPredictor - LIGANDABLE POINTS: 0
+[INFO] PocketPredictor - CLUSTERS: 0
+[INFO] PocketPredictor - FILTERED CLUSTERS: 0
+[INFO] PredictionVisualizer - copying [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pdb_raw\CTRL_HTT_PolyQ_Nterm.pdb] to [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pockets\p2rank_runs\CTRL_HTT_PolyQ_Nterm/visualizations/data/CTRL_HTT_PolyQ_Nterm.pdb]
+[INFO] Console - predicting pockets finished in 0 hours 0 minutes 2.215 seconds
+[INFO] Console - results saved to directory [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pockets\p2rank_runs\CTRL_HTT_PolyQ_Nterm]
+[INFO] Console - 
+[INFO] Console - Finished successfully in 0 hours 0 minutes 3.749 seconds.

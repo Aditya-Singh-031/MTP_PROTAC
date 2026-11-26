@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """
-Module 1 - Step 7: Direct UniProt REST + Local Smith-Waterman Alignment
-Pyrefly-clean & configured for 01_sequences/{fasta_constructs,tables,scripts}.
+Module 1 - Step 7: Curated Human Homolog Smith-Waterman (BLOSUM62) Off-Target Panel Audit
+Performs local Smith-Waterman sequence alignments with the BLOSUM62 substitution matrix
+against curated human polyQ and LSm paralogs retrieved via UniProt REST API (not proteome-wide BLASTp).
 """
 
 import os
 from typing import NamedTuple
 import requests
 import pandas as pd
-from Bio import SeqIO
-from Bio.Seq import Seq
-from Bio.SeqRecord import SeqRecord
-from Bio.Align import PairwiseAligner
+from Bio import SeqIO  # type: ignore[import-untyped]
+from Bio.Seq import Seq  # type: ignore[import-untyped]
+from Bio.SeqRecord import SeqRecord  # type: ignore[import-untyped]
+from Bio.Align import PairwiseAligner, substitution_matrices  # type: ignore[import-untyped]
 
-SEQ_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC/01_sequences")
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SEQ_DIR = os.path.join(BASE_DIR, "01_sequences")
 FASTA_DIR = os.path.join(SEQ_DIR, "fasta_constructs")
 TABLE_DIR = os.path.join(SEQ_DIR, "tables")
 os.makedirs(FASTA_DIR, exist_ok=True)
@@ -66,7 +68,7 @@ CONTROL_PANEL: list[ControlSpec] = [
 
 def fetch_seq(uniprot_id: str) -> str:
     url = f"https://rest.uniprot.org/uniprotkb/{uniprot_id}.fasta"
-    r = requests.get(url, timeout=20)
+    r = requests.get(url, timeout=25)
     r.raise_for_status()
     return "".join([line.strip() for line in r.text.splitlines() if not line.startswith(">")])
 
@@ -77,8 +79,9 @@ def align_panel(query_fasta: str, pathway_key: str) -> pd.DataFrame:
 
     aligner = PairwiseAligner()
     aligner.mode = "local"
-    aligner.open_gap_score = -10.0
-    aligner.extend_gap_score = -0.5
+    aligner.substitution_matrix = substitution_matrices.load("BLOSUM62")
+    aligner.open_gap_score = -11.0
+    aligner.extend_gap_score = -1.0
 
     rows = []
     for spec in HUMAN_HOMOLOG_PANEL[pathway_key]:
@@ -86,7 +89,7 @@ def align_panel(query_fasta: str, pathway_key: str) -> pd.DataFrame:
         aln = aligner.align(query_seq, subj_seq)[0]
         aligned_q = str(aln[0])
         aligned_s = str(aln[1])
-        matches = sum(1 for a, b in zip(aligned_q, aligned_s) if a == b)
+        matches = sum(1 for a, b in zip(aligned_q, aligned_s) if a == b and a != "-")
         aln_len = len(aligned_q)
         pct_id = round((matches / aln_len) * 100.0, 2) if aln_len > 0 else 0.0
 
@@ -95,6 +98,7 @@ def align_panel(query_fasta: str, pathway_key: str) -> pd.DataFrame:
             "Accession": spec.accession,
             "Gene": spec.gene,
             "Hit_Def": spec.description,
+            "Scoring_Matrix": "BLOSUM62",
             "Alignment_Score": round(float(aln.score), 1),
             "Align_Length": aln_len,
             "Pct_Identity": pct_id,
@@ -106,9 +110,7 @@ def build_offtarget_fasta() -> None:
     records: list[SeqRecord] = []
     for item in CONTROL_PANEL:
         full_seq = fetch_seq(item.uniprot)
-        start_0idx: int = item.start - 1
-        end_0idx: int = item.end
-        sub_seq: str = full_seq[start_0idx:end_0idx]
+        sub_seq: str = full_seq[item.start - 1 : item.end]
         records.append(
             SeqRecord(
                 Seq(sub_seq),
@@ -133,8 +135,8 @@ if __name__ == "__main__":
     df_a.to_csv(csv_a, index=False)
     df_b.to_csv(csv_b, index=False)
 
-    print("\n=== Pathway A (PolyQ+Flank) Human Homologs ===")
+    print("\n=== Pathway A (PolyQ+Flank) Curated Human Homologs (BLOSUM62) ===")
     print(df_a.to_string(index=False))
-    print("\n=== Pathway B (LSm+LSm-AD) Human Homologs ===")
+    print("\n=== Pathway B (LSm+LSm-AD) Curated Human Homologs (BLOSUM62) ===")
     print(df_b.to_string(index=False))
     build_offtarget_fasta()

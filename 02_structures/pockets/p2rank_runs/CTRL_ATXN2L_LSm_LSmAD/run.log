@@ -1,0 +1,32 @@
+[INFO] Console - predicting pockets for proteins from dataset [CTRL_ATXN2L_LSm_LSmAD.pdb]
+[INFO] PredictPocketsRoutine - outdir: C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pockets\p2rank_runs\CTRL_ATXN2L_LSm_LSmAD
+[INFO] Model - Loading model from directory (v3 format): C:\Users\adity\MTP_ATXN2_PROTAC\tools\p2rank\p2rank_2.5.1/models/default
+[INFO] FeatureSetup - enabledFeatures: [chem, volsite, protrusion, bfactor, atom_table]
+[INFO] Dataset - processing dataset [CTRL_ATXN2L_LSm_LSmAD.pdb] using 0 threads
+[INFO] Dataset - 
+------------------------------------------------------------------------------------------------------------------------
+processing [CTRL_ATXN2L_LSm_LSmAD.pdb] (1/1)
+------------------------------------------------------------------------------------------------------------------------
+
+[INFO] Console - processing [CTRL_ATXN2L_LSm_LSmAD.pdb] (1/1)
+[INFO] Protein - loading protein [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pdb_raw\CTRL_ATXN2L_LSm_LSmAD.pdb]
+[INFO] PdbUtils - loading file [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pdb_raw\CTRL_ATXN2L_LSm_LSmAD.pdb]
+[INFO] Struct - all groups in chain A: 231
+[INFO] Struct - all groups in chain A: 231
+[INFO] Struct - 231 groups in chain A
+[INFO] Protein - structure atoms: 1840
+[INFO] Protein - protein   atoms: 1798
+[INFO] Protein - ignoring ligands
+[INFO] FeatureSetup - enabledFeatures: [chem, volsite, protrusion, bfactor, atom_table]
+[INFO] Protein - SAS points: 7061
+[INFO] Protein - exposed protein atoms: 1602 of 1798
+[INFO] PocketPredictor - PREDICTING POCKETS.... ====================================
+[INFO] PocketPredictor - SAS POINTS: 7061
+[INFO] PocketPredictor - LIGANDABLE POINTS: 1
+[INFO] PocketPredictor - CLUSTERS: 1
+[INFO] PocketPredictor - FILTERED CLUSTERS: 0
+[INFO] PredictionVisualizer - copying [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pdb_raw\CTRL_ATXN2L_LSm_LSmAD.pdb] to [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pockets\p2rank_runs\CTRL_ATXN2L_LSm_LSmAD/visualizations/data/CTRL_ATXN2L_LSm_LSmAD.pdb]
+[INFO] Console - predicting pockets finished in 0 hours 0 minutes 2.728 seconds
+[INFO] Console - results saved to directory [C:\Users\adity\MTP_ATXN2_PROTAC\02_structures\pockets\p2rank_runs\CTRL_ATXN2L_LSm_LSmAD]
+[INFO] Console - 
+[INFO] Console - Finished successfully in 0 hours 0 minutes 4.287 seconds.

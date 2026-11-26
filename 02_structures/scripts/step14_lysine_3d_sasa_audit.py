@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
 """
-Module 2 - Step 14: 3D Surface Accessibility (SASA) & Pocket Distance Audit of Target Lysines
-Uses Shrake-Rupley 3D atomic SASA on ATXN2_Nterm_45Q and ATXN2_LSm_LSmAD_WT,
-and computes exact 3D Euclidean distances (A) from each Lysine to the binding pocket center.
+Module 2 - Step 14: 3D Surface Accessibility (Shrake-Rupley SASA) & Pocket Distance Audit of Target Lysines
+Computes genuine Bio.PDB Shrake-Rupley 3D atomic SASA on the OpenMM-minimized physical
+ATXN2_Nterm_45Q_sampled.pdb (complete all-atom sidechains) and ATXN2_LSm_LSmAD_WT_sampled.pdb,
+measuring exact Euclidean distances from each Lysine NZ atom to Step 13's P2Rank pocket centers.
 """
 
 import os
 import json
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from Bio.PDB import PDBParser  # type: ignore[import-untyped]
 from Bio.PDB.SASA import ShrakeRupley  # type: ignore[import-untyped]
 
-BASE_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC")
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 STRUCT_DIR = os.path.join(BASE_DIR, "02_structures")
 SAMPLED_PDB_DIR = os.path.join(STRUCT_DIR, "pdb_sampled")
 POCKET_DIR = os.path.join(STRUCT_DIR, "pockets")
 TABLE_DIR = os.path.join(STRUCT_DIR, "tables")
 PLOT_DIR = os.path.join(BASE_DIR, "07_plots")
 
-MAX_LYSINE_SASA_A2 = 205.0  # Gly-Lys-Gly reference max SASA in A^2
+MAX_LYSINE_SASA_A2 = 205.0
 
 
 def audit_lysines_in_structure(
@@ -36,20 +39,16 @@ def audit_lysines_in_structure(
     rows: list[dict[str, object]] = []
 
     for res in struct.get_residues():
-        rname = str(getattr(res, "resname", "")).strip()
-        if rname != "LYS":
+        if res.id[0] != " ":
             continue
-        pos_3d = int(getattr(res, "id")[1])
+        if res.resname.strip() != "LYS":
+            continue
+        pos_3d = int(res.id[1])
         pos_wt = (pos_3d - 23) if (is_45q_shifted and pos_3d > 166) else pos_3d
         sasa_val = float(getattr(res, "sasa", 0.0))
         rel_sasa = min(1.0, sasa_val / MAX_LYSINE_SASA_A2)
 
-        # Get NZ (epsilon-amino group) coordinates if present, else CA
-        if "NZ" in res:
-            k_coord = np.asarray(res["NZ"].get_coord(), dtype=np.float64)
-        else:
-            k_coord = np.asarray(res["CA"].get_coord(), dtype=np.float64)
-
+        k_coord = np.asarray(res["NZ"].get_coord() if "NZ" in res else res["CA"].get_coord(), dtype=np.float64)
         dist_to_pocket = float(np.linalg.norm(k_coord - p_vec))
         is_exposed = sasa_val >= 45.0
         in_catalytic_zone = (8.0 <= dist_to_pocket <= 35.0) and is_exposed
@@ -74,14 +73,10 @@ def main() -> None:
     with open(json_path, "r", encoding="utf-8") as f:
         pocket_list = json.load(f)
 
-    pockets_by_name: dict[str, tuple[float, float, float]] = {}
-    for p in pocket_list:
-        cname = str(p["Construct"])
-        pockets_by_name[cname] = (
-            float(p["Center_X"]),
-            float(p["Center_Y"]),
-            float(p["Center_Z"]),
-        )
+    pockets_by_name = {
+        str(p["Construct"]): (float(p["Center_X"]), float(p["Center_Y"]), float(p["Center_Z"]))
+        for p in pocket_list
+    }
 
     pdb_45q = os.path.join(SAMPLED_PDB_DIR, "ATXN2_Nterm_45Q_sampled.pdb")
     pdb_lsm = os.path.join(SAMPLED_PDB_DIR, "ATXN2_LSm_LSmAD_WT_sampled.pdb")
@@ -98,14 +93,12 @@ def main() -> None:
     df_sasa.to_csv(out_csv, index=False)
 
     n_pass = int(df_sasa["Passes_Ub_Catalytic_Gate"].sum())
-    print(f"[+] Audited {len(df_sasa)} 3D Lysine (K) residues across Pathway A & Pathway B.")
-    print(f"[+] Validation Gate Check: {n_pass} Lysines pass SASA >= 45 A^2 & Catalytic Distance (8-35 A) [Gate requires >= 3].")
-    print(f"[+] Saved Step 14 3D SASA Table to: {out_csv}\n")
+    print(f"[+] Audited {len(df_sasa)} 3D Lysine (K) residues on physical minimized PDBs.")
+    print(f"[+] Passing SASA >= 45 A^2 & Distance 8-35 A: {n_pass}/{len(df_sasa)}")
     print(df_sasa.to_string(index=False))
 
-    # Plot 3D SASA vs. Distance to Binding Pocket Center
     fig, ax = plt.subplots(figsize=(10.5, 5.5), dpi=300)
-    ax.axvspan(10.0, 28.0, color="#66a61e", alpha=0.15, label="Optimal E2/E3 Ubiquitin Transfer Zone (10–28 Å)")
+    ax.axvspan(10.0, 28.0, color="#66a61e", alpha=0.15, label="Optimal E2/E3 Ubiquitin Transfer Zone (10-28 Å)")
     ax.axhline(45.0, color="crimson", linestyle="--", lw=1.0, label="Minimum Solvent Exposure Threshold (45 Å²)")
 
     for label, col, marker in [
@@ -133,7 +126,7 @@ def main() -> None:
                 fontweight="bold",
             )
 
-    ax.set_title("Step 14: 3D Shrake-Rupley Surface Accessibility (SASA) vs. Distance to Warhead Pocket", fontweight="bold")
+    ax.set_title("Step 14: 3D Shrake-Rupley SASA vs. Distance to P2Rank Binding Pocket", fontweight="bold")
     ax.set_xlabel("3D Euclidean Distance from Pocket Center to Lysine NZ (Å)")
     ax.set_ylabel("3D Solvent Accessible Surface Area — SASA (Å²)")
     ax.set_ylim(0, max(240.0, float(df_sasa["SASA_3D_A2"].max()) * 1.18))
@@ -142,7 +135,8 @@ def main() -> None:
 
     out_plot = os.path.join(PLOT_DIR, "step14_lysine_3d_sasa_distance.png")
     plt.savefig(out_plot)
-    print(f"\n[+] Saved Step 14 3D SASA & Distance Plot to: {out_plot}")
+    plt.close("all")
+    print(f"[+] Saved Step 14 Plot to: {out_plot}")
 
 
 if __name__ == "__main__":

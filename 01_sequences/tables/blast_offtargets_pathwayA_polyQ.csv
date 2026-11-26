@@ -1,8 +1,8 @@
-Pathway,Accession,Gene,Hit_Def,Alignment_Score,Align_Length,Pct_Identity
-PathwayA_PolyQ_Flank,P10275,AR,Androgen Receptor (SBMA PolyQ),31.0,68,45.59
-PathwayA_PolyQ_Flank,P20226,TBP,TATA-box-binding protein (SCA17 PolyQ),29.0,69,42.03
-PathwayA_PolyQ_Flank,P42858,HTT,Huntingtin (HD PolyQ),29.0,62,46.77
-PathwayA_PolyQ_Flank,P54253,ATXN1,Ataxin-1 (SCA1 PolyQ),27.0,67,40.3
-PathwayA_PolyQ_Flank,O15265,ATXN7,Ataxin-7 (SCA7 PolyQ),25.0,70,35.71
-PathwayA_PolyQ_Flank,P54252,ATXN3,Ataxin-3 (SCA3 PolyQ),20.0,52,38.46
-PathwayA_PolyQ_Flank,Q8WWM7,ATXN2L,Ataxin-2-like protein (Paralog),19.0,70,27.14
+Pathway,Accession,Gene,Hit_Def,Scoring_Matrix,Alignment_Score,Align_Length,Pct_Identity
+PathwayA_PolyQ_Flank,P42858,HTT,Huntingtin (HD PolyQ),BLOSUM62,135.0,29,93.1
+PathwayA_PolyQ_Flank,P10275,AR,Androgen Receptor (SBMA PolyQ),BLOSUM62,130.0,51,54.9
+PathwayA_PolyQ_Flank,P20226,TBP,TATA-box-binding protein (SCA17 PolyQ),BLOSUM62,122.0,32,81.25
+PathwayA_PolyQ_Flank,P54253,ATXN1,Ataxin-1 (SCA1 PolyQ),BLOSUM62,121.0,64,50.0
+PathwayA_PolyQ_Flank,O15265,ATXN7,Ataxin-7 (SCA7 PolyQ),BLOSUM62,111.0,65,43.08
+PathwayA_PolyQ_Flank,P54252,ATXN3,Ataxin-3 (SCA3 PolyQ),BLOSUM62,74.0,37,45.95
+PathwayA_PolyQ_Flank,Q8WWM7,ATXN2L,Ataxin-2-like protein (Paralog),BLOSUM62,70.0,51,41.18

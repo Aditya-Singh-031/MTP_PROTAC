@@ -1,0 +1,18 @@
+name: protac_md
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - openmm>=8.6
+  - pdbfixer
+  - rdkit
+  - biopython
+  - mdanalysis
+  - openff-toolkit>=0.18,<0.19
+  - openff-forcefields
+  - openff-interchange>=0.4.10,<0.5.3
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - pytest

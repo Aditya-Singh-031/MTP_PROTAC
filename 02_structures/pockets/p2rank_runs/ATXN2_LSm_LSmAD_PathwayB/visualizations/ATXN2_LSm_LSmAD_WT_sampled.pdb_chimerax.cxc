@@ -1,0 +1,23 @@
+open data/ATXN2_LSm_LSmAD_WT_sampled.pdb
+surf
+hide solvent
+color protein #bdbdde
+color ligand magenta
+
+
+color name color_pocket1 #5c93e6
+
+name pocket1_atoms @@serial_number=143 @@serial_number=152 @@serial_number=672 @@serial_number=652 @@serial_number=150 @@serial_number=368 @@serial_number=383 @@serial_number=632 @@serial_number=631 @@serial_number=650 @@serial_number=651 @@serial_number=653 @@serial_number=117 @@serial_number=119
+color pocket1_atoms color_pocket1
+
+
+
+open data/ATXN2_LSm_LSmAD_WT_sampled.pdb_points.pdb.gz
+color by bfactor #2 palette lime:red  range 0,0.7
+
+
+set bgcolor #242455
+transparency 35
+graphics silhouettes true
+lighting full
+view

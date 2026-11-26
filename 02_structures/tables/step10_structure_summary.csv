@@ -1,5 +1,9 @@
 Construct,Source,Residue_Range,Length_AA,Mean_3D_pLDDT,Max_3D_pLDDT,PDB_File
-ATXN2_Nterm_22Q,AlphaFold (Q99700),140-212,73,49.24,80.81,ATXN2_Nterm_22Q_raw.pdb
-ATXN2_LSm_LSmAD_WT,AlphaFold (Q99700),254-475,222,78.93,95.5,ATXN2_LSm_LSmAD_WT.pdb
-CTRL_ATXN2L_LSm_LSmAD,AlphaFold (Q8WWM7),115-345,231,79.44,97.19,CTRL_ATXN2L_LSm_LSmAD.pdb
-ATXN2_Nterm_45Q,3D Beta-Hairpin Homology Seed,140-235,96,45.06,52.5,ATXN2_Nterm_45Q_raw.pdb
+ATXN2_LSm_LSmAD_WT,AlphaFold DB (Q99700),254-475,222,78.93,95.5,ATXN2_LSm_LSmAD_WT.pdb
+CTRL_ATXN2L_LSm_LSmAD,AlphaFold DB (Q8WWM7),115-345,231,79.44,97.19,CTRL_ATXN2L_LSm_LSmAD.pdb
+CTRL_TBP_PolyQ_Nterm,AlphaFold DB (P20226),45-125,81,64.55,87.38,CTRL_TBP_PolyQ_Nterm.pdb
+CTRL_LSM1,AlphaFold DB (O15116),1-133,133,89.71,98.06,CTRL_LSM1.pdb
+CTRL_HTT_PolyQ_Nterm,ESMFold + OpenMM-min (P42858 aa 1-90),1-90,90,69.3,84.0,CTRL_HTT_PolyQ_Nterm.pdb
+ATXN2_Nterm_22Q,Meta ESMFold v1 API + OpenMM-min (all-atom),140-212,73,59.42,79.0,ATXN2_Nterm_22Q_raw.pdb
+ATXN2_Nterm_31Q,Meta ESMFold v1 API + OpenMM-min (all-atom),140-221,82,63.05,83.0,ATXN2_Nterm_31Q_raw.pdb
+ATXN2_Nterm_45Q,Meta ESMFold v1 API + OpenMM-min (all-atom),140-235,96,67.56,88.0,ATXN2_Nterm_45Q_raw.pdb
