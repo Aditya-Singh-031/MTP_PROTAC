@@ -1,0 +1,8 @@
+Complex_ID,Lead_Rank,PROTAC_ID,Pathway,Warhead_ID,Target_Protein,Is_Control,Protein_Protein_BSA_A2,Total_Ternary_BSA_A2,Min_Interchain_Dist_A,Interface_Contacts_5_5A,dG_PPI_kcal_mol,Binary_Kd_nM,Ternary_Kd_nM,Cooperativity_Alpha,PDB_File
+LEAD_1_PathA_45Q,LEAD_1_PathA,PROTAC_0415,Pathway_A,PA_BZT_004,ATXN2_SCA2_45Q,False,458.2,888.2,0.48,1672,-9.08,430.2,50.5,8.52,ternary_lead1_45Q.pdb
+LEAD_2_PathA_45Q,LEAD_2_PathA,PROTAC_0055,Pathway_A,PA_BZT_010,ATXN2_SCA2_45Q,False,458.2,888.2,0.48,1672,-9.08,291.4,37.7,7.73,ternary_lead2_45Q.pdb
+LEAD_3_PathA_45Q,LEAD_3_PathA,PROTAC_0175,Pathway_A,PA_BZT_001,ATXN2_SCA2_45Q,False,458.2,888.2,0.48,1672,-9.08,423.2,58.4,7.25,ternary_lead3_45Q.pdb
+LEAD_4_PathB_LSmAD,LEAD_4_PathB,PROTAC_0775,Pathway_B,PB_QNZ_012,ATXN2_LSm_AD,False,1686.5,2146.5,0.46,3751,-19.4,119.3,11.3,10.53,ternary_lead4_LSmAD.pdb
+LEAD_5_PathB_LSmAD,LEAD_5_PathB,PROTAC_0655,Pathway_B,PB_QNZ_004,ATXN2_LSm_AD,False,1686.5,2146.5,0.46,3751,-19.4,113.6,12.1,9.4,ternary_lead5_LSmAD.pdb
+CTRL_LEAD1_WT22Q,CTRL_WT_22Q,PROTAC_0415,Pathway_A,PA_BZT_004,ATXN2_WT_22Q (Control),True,0.0,95.0,8.04,0,0.52,180436.8,400970.7,0.45,ternary_lead1_WT22Q_ctrl.pdb
+CTRL_LEAD4_ATXN2L,CTRL_ATXN2L,PROTAC_0775,Pathway_B,PB_QNZ_012,ATXN2L_Paralog (Control),True,1049.3,1144.3,0.3,2650,-3.16,39870.6,76674.2,0.52,ternary_lead4_ATXN2L_ctrl.pdb
