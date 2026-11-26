@@ -15,6 +15,7 @@ the physical surface groove box for downstream AutoDock Vina docking.
 import os
 import json
 import subprocess
+from typing import Any
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
@@ -188,7 +189,7 @@ def main() -> None:
     ]
 
     all_p2rank_rows: list[dict[str, object]] = []
-    selected_pockets: list[dict[str, object]] = []
+    selected_pockets: list[dict[str, Any]] = []
 
     for pdb_path, cname, window, is_primary_table in targets:
         print(f"[*] Running P2Rank 2.5.1 on {cname} ({os.path.basename(pdb_path)})...")

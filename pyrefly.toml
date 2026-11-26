@@ -1,5 +1,24 @@
-﻿python-interpreter-path = "C:/Users/adity/anaconda3/envs/protac_dl/python.exe"
-replace-imports-with-any = ["rdkit.*", "urllib3.*", "torch", "torch.*", "pandas", "pandas.*"]
+python-interpreter-path = "C:/Users/adity/anaconda3/envs/protac_dl/python.exe"
+search-path = [".", "05_dl_scoring/scripts", "06_ternary/scripts"]
+replace-imports-with-any = [
+  "rdkit.*",
+  "urllib3.*",
+  "torch",
+  "torch.*",
+  "torch_geometric.*",
+  "pandas",
+  "pandas.*",
+  "sklearn.*",
+  "lightgbm.*",
+  "openmm.*",
+  "pdbfixer.*",
+  "openff.*",
+  "Bio.*",
+  "scipy.*",
+  "esm.*",
+  "metapredict.*",
+  "localcider.*",
+]
 
 [errors]
 unnecessary-type-conversion = false

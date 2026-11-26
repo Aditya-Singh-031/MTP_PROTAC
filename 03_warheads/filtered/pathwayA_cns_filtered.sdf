@@ -68,7 +68,7 @@ Nc1ccc(-c2nc3ccccc3s2)cc1
 4.46
 
 >  <DeepChem_BBBP_Prob>  (1) 
-0.908
+0.7675
 
 $$$$
 PA_BZT_002
@@ -143,7 +143,7 @@ NCc1ccc(-c2nc3ccccc3s2)cc1
 4.59
 
 >  <DeepChem_BBBP_Prob>  (2) 
-0.924
+0.7425
 
 $$$$
 PA_BZT_003
@@ -216,7 +216,7 @@ Oc1ccc(-c2nc3ccccc3s2)cc1
 4.05
 
 >  <DeepChem_BBBP_Prob>  (3) 
-0.833
+0.7168
 
 $$$$
 PA_BZT_004
@@ -291,7 +291,7 @@ OCc1ccc(-c2nc3ccccc3s2)cc1
 4.26
 
 >  <DeepChem_BBBP_Prob>  (4) 
-0.876
+0.772
 
 $$$$
 PA_BZT_005
@@ -368,7 +368,7 @@ O=C(O)c1ccc(-c2nc3ccccc3s2)cc1
 4.404
 
 >  <DeepChem_BBBP_Prob>  (5) 
-0.9
+0.7469
 
 $$$$
 PA_BZT_010
@@ -456,7 +456,7 @@ Nc1ccc(-c2ccc(-c3nc4ccccc4s3)cc2)cc1F
 3.51
 
 >  <DeepChem_BBBP_Prob>  (6) 
-0.674
+0.7619
 
 $$$$
 PA_BZT_011
@@ -535,7 +535,7 @@ OCCOc1ccc(-c2nc3ccccc3s2)cc1
 4.734
 
 >  <DeepChem_BBBP_Prob>  (7) 
-0.94
+0.7889
 
 $$$$
 PA_STB_031
@@ -605,7 +605,7 @@ Nc1ccc(/C=C/c2ccccc2)cc1
 3.925
 
 >  <DeepChem_BBBP_Prob>  (8) 
-0.8
+0.8387
 
 $$$$
 PA_STB_032
@@ -677,7 +677,7 @@ NCc1ccc(/C=C/c2ccccc2)cc1
 4.045
 
 >  <DeepChem_BBBP_Prob>  (9) 
-0.831
+0.8496
 
 $$$$
 PA_STB_033
@@ -747,7 +747,7 @@ Oc1ccc(/C=C/c2ccccc2)cc1
 3.516
 
 >  <DeepChem_BBBP_Prob>  (10) 
-0.671
+0.7538
 
 $$$$
 PA_STB_034
@@ -819,7 +819,7 @@ OCc1ccc(/C=C/c2ccccc2)cc1
 3.726
 
 >  <DeepChem_BBBP_Prob>  (11) 
-0.743
+0.8377
 
 $$$$
 PA_STB_035
@@ -893,7 +893,7 @@ O=C(O)c1ccc(/C=C/c2ccccc2)cc1
 4.369
 
 >  <DeepChem_BBBP_Prob>  (12) 
-0.893
+0.8097
 
 $$$$
 PA_STB_041
@@ -969,7 +969,7 @@ OCCOc1ccc(/C=C/c2ccccc2)cc1
 4.307
 
 >  <DeepChem_BBBP_Prob>  (13) 
-0.884
+0.8425
 
 $$$$
 PA_FLV_046
@@ -1046,7 +1046,7 @@ Nc1ccc(-c2cc(=O)c3ccccc3o2)cc1
 5.024
 
 >  <DeepChem_BBBP_Prob>  (14) 
-0.962
+0.7729
 
 $$$$
 PA_FLV_047
@@ -1125,7 +1125,7 @@ NCc1ccc(-c2cc(=O)c3ccccc3o2)cc1
 5.104
 
 >  <DeepChem_BBBP_Prob>  (15) 
-0.966
+0.7625
 
 $$$$
 PA_FLV_048
@@ -1202,7 +1202,7 @@ O=c1cc(-c2ccc(O)cc2)oc2ccccc12
 4.894
 
 >  <DeepChem_BBBP_Prob>  (16) 
-0.953
+0.6528
 
 $$$$
 PA_FLV_049
@@ -1281,7 +1281,7 @@ O=c1cc(-c2ccc(CO)cc2)oc2ccccc12
 5.089
 
 >  <DeepChem_BBBP_Prob>  (17) 
-0.965
+0.7263
 
 $$$$
 PA_FLV_050
@@ -1362,7 +1362,7 @@ O=C(O)c1ccc(-c2cc(=O)c3ccccc3o2)cc1
 4.904
 
 >  <DeepChem_BBBP_Prob>  (18) 
-0.954
+0.7075
 
 $$$$
 PA_FLV_051
@@ -1450,7 +1450,7 @@ O=c1cc(-c2ccc(N3CCNCC3)cc2)oc2ccccc12
 5.129
 
 >  <DeepChem_BBBP_Prob>  (19) 
-0.968
+0.8407
 
 $$$$
 PA_FLV_052
@@ -1544,7 +1544,7 @@ O=c1cc(-c2ccc(N3CCN(CCO)CC3)cc2)oc2ccccc12
 5.279
 
 >  <DeepChem_BBBP_Prob>  (20) 
-0.975
+0.8171
 
 $$$$
 PA_FLV_053
@@ -1623,7 +1623,7 @@ CNc1ccc(-c2cc(=O)c3ccccc3o2)cc1
 4.564
 
 >  <DeepChem_BBBP_Prob>  (21) 
-0.922
+0.8003
 
 $$$$
 PA_FLV_054
@@ -1700,7 +1700,7 @@ O=c1cc(-c2ccc(Br)cc2)oc2ccccc12
 3.751
 
 >  <DeepChem_BBBP_Prob>  (22) 
-0.754
+0.8093
 
 $$$$
 PA_FLV_055
@@ -1792,7 +1792,7 @@ Nc1ccc(-c2ccc(-c3cc(=O)c4ccccc4o3)cc2)cc1F
 3.639
 
 >  <DeepChem_BBBP_Prob>  (23) 
-0.72
+0.7752
 
 $$$$
 PA_FLV_056
@@ -1875,7 +1875,7 @@ O=c1cc(-c2ccc(OCCO)cc2)oc2ccccc12
 5.149
 
 >  <DeepChem_BBBP_Prob>  (24) 
-0.969
+0.7581
 
 $$$$
 PA_FLV_057
@@ -1961,7 +1961,7 @@ O=c1cc(-c2ccc(C3CCNC3)cc2)oc2ccccc12
 4.524
 
 >  <DeepChem_BBBP_Prob>  (25) 
-0.917
+0.8349
 
 $$$$
 PA_BZO_061
@@ -2034,7 +2034,7 @@ Nc1ccc(-c2nc3ccccc3o2)cc1
 4.984
 
 >  <DeepChem_BBBP_Prob>  (26) 
-0.959
+0.7004
 
 $$$$
 PA_BZO_062
@@ -2109,7 +2109,7 @@ NCc1ccc(-c2nc3ccccc3o2)cc1
 5.089
 
 >  <DeepChem_BBBP_Prob>  (27) 
-0.965
+0.7002
 
 $$$$
 PA_BZO_063
@@ -2182,7 +2182,7 @@ Oc1ccc(-c2nc3ccccc3o2)cc1
 4.864
 
 >  <DeepChem_BBBP_Prob>  (28) 
-0.95
+0.6535
 
 $$$$
 PA_BZO_064
@@ -2257,7 +2257,7 @@ OCc1ccc(-c2nc3ccccc3o2)cc1
 5.069
 
 >  <DeepChem_BBBP_Prob>  (29) 
-0.964
+0.715
 
 $$$$
 PA_BZO_065
@@ -2334,7 +2334,7 @@ O=C(O)c1ccc(-c2nc3ccccc3o2)cc1
 4.874
 
 >  <DeepChem_BBBP_Prob>  (30) 
-0.951
+0.6711
 
 $$$$
 PA_BZO_068
@@ -2409,7 +2409,7 @@ CNc1ccc(-c2nc3ccccc3o2)cc1
 4.427
 
 >  <DeepChem_BBBP_Prob>  (31) 
-0.903
+0.7267
 
 $$$$
 PA_BZO_069
@@ -2482,7 +2482,7 @@ Brc1ccc(-c2nc3ccccc3o2)cc1
 3.522
 
 >  <DeepChem_BBBP_Prob>  (32) 
-0.676
+0.7758
 
 $$$$
 PA_BZO_070
@@ -2570,7 +2570,7 @@ Nc1ccc(-c2ccc(-c3nc4ccccc4o3)cc2)cc1F
 3.624
 
 >  <DeepChem_BBBP_Prob>  (33) 
-0.714
+0.7241
 
 $$$$
 PA_BZO_071
@@ -2649,7 +2649,7 @@ OCCOc1ccc(-c2nc3ccccc3o2)cc1
 5.129
 
 >  <DeepChem_BBBP_Prob>  (34) 
-0.968
+0.7358
 
 $$$$
 PA_BZO_072
@@ -2731,7 +2731,7 @@ c1ccc2oc(-c3ccc(C4CCNC4)cc3)nc2c1
 4.397
 
 >  <DeepChem_BBBP_Prob>  (35) 
-0.9
+0.817
 
 $$$$
 PA_CBZ_076
@@ -2800,7 +2800,7 @@ Nc1ccc2[nH]c3ccccc3c2c1
 4.829
 
 >  <DeepChem_BBBP_Prob>  (36) 
-0.947
+0.7577
 
 $$$$
 PA_CBZ_077
@@ -2871,7 +2871,7 @@ NCc1ccc2[nH]c3ccccc3c2c1
 4.889
 
 >  <DeepChem_BBBP_Prob>  (37) 
-0.952
+0.7273
 
 $$$$
 PA_CBZ_078
@@ -2940,7 +2940,7 @@ Oc1ccc2[nH]c3ccccc3c2c1
 4.55
 
 >  <DeepChem_BBBP_Prob>  (38) 
-0.919
+0.6774
 
 $$$$
 PA_CBZ_079
@@ -3011,7 +3011,7 @@ OCc1ccc2[nH]c3ccccc3c2c1
 4.675
 
 >  <DeepChem_BBBP_Prob>  (39) 
-0.933
+0.7488
 
 $$$$
 PA_CBZ_080
@@ -3084,7 +3084,7 @@ O=C(O)c1ccc2[nH]c3ccccc3c2c1
 4.759
 
 >  <DeepChem_BBBP_Prob>  (40) 
-0.941
+0.7316
 
 $$$$
 PA_CBZ_081
@@ -3164,7 +3164,7 @@ c1ccc2c(c1)[nH]c1ccc(N3CCNCC3)cc12
 4.467
 
 >  <DeepChem_BBBP_Prob>  (41) 
-0.909
+0.8222
 
 $$$$
 PA_CBZ_082
@@ -3250,7 +3250,7 @@ OCCN1CCN(c2ccc3[nH]c4ccccc4c3c2)CC1
 5.059
 
 >  <DeepChem_BBBP_Prob>  (42) 
-0.964
+0.8087
 
 $$$$
 PA_CBZ_083
@@ -3321,7 +3321,7 @@ CNc1ccc2[nH]c3ccccc3c2c1
 3.81
 
 >  <DeepChem_BBBP_Prob>  (43) 
-0.77
+0.819
 
 $$$$
 PA_CBZ_086
@@ -3396,7 +3396,7 @@ OCCOc1ccc2[nH]c3ccccc3c2c1
 4.934
 
 >  <DeepChem_BBBP_Prob>  (44) 
-0.956
+0.7623
 
 $$$$
 PA_CBZ_087
@@ -3474,7 +3474,7 @@ c1ccc2c(c1)[nH]c1ccc(C3CCNC3)cc12
 3.77
 
 >  <DeepChem_BBBP_Prob>  (45) 
-0.76
+0.8615
 
 $$$$
 PA_PYR_091
@@ -3544,7 +3544,7 @@ Cn1ncc(-c2ccc(N)cc2)cc1=O
 5.564
 
 >  <DeepChem_BBBP_Prob>  (46) 
-0.984
+0.8144
 
 $$$$
 PA_PYR_092
@@ -3616,7 +3616,7 @@ Cn1ncc(-c2ccc(CN)cc2)cc1=O
 5.564
 
 >  <DeepChem_BBBP_Prob>  (47) 
-0.984
+0.7819
 
 $$$$
 PA_PYR_093
@@ -3686,29 +3686,29 @@ Cn1ncc(-c2ccc(O)cc2)cc1=O
 5.564
 
 >  <DeepChem_BBBP_Prob>  (48) 
-0.984
+0.7048
 
 $$$$
 PA_PYR_094
      RDKit          3D
 
  16 17  0  0  0  0  0  0  0  0999 V2000
-   -5.2809    0.6155   -0.5594 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -3.8539    0.4262   -0.3770 N   0  0  0  0  0  0  0  0  0  0  0  0
-   -3.0584    1.4807   -0.7689 N   0  0  0  0  0  0  0  0  0  0  0  0
-   -1.7806    1.3284   -0.6413 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -1.0932    0.1312   -0.1148 C   0  0  0  0  0  0  0  0  0  0  0  0
-    0.3670    0.0675    0.0228 C   0  0  0  0  0  0  0  0  0  0  0  0
-    1.0973   -0.9938   -0.5281 C   0  0  0  0  0  0  0  0  0  0  0  0
-    2.4896   -1.0414   -0.4030 C   0  0  0  0  0  0  0  0  0  0  0  0
-    3.1828   -0.0239    0.2658 C   0  0  0  0  0  0  0  0  0  0  0  0
-    4.6781   -0.1097    0.4269 C   0  0  0  0  0  0  0  0  0  0  0  0
-    5.2611    1.1866    0.4291 O   0  0  0  0  0  0  0  0  0  0  0  0
-    2.4487    1.0291    0.8269 C   0  0  0  0  0  0  0  0  0  0  0  0
-    1.0570    1.0788    0.7018 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -1.8949   -0.8777    0.2427 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -3.3637   -0.7791    0.1062 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -4.0496   -1.7477    0.4242 O   0  0  0  0  0  0  0  0  0  0  0  0
+   -5.2808    0.6130   -0.5602 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -3.8539    0.4252   -0.3766 N   0  0  0  0  0  0  0  0  0  0  0  0
+   -3.0588    1.4801   -0.7677 N   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.7809    1.3280   -0.6405 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.0931    0.1303   -0.1155 C   0  0  0  0  0  0  0  0  0  0  0  0
+    0.3670    0.0673    0.0227 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.0985   -0.9920   -0.5304 C   0  0  0  0  0  0  0  0  0  0  0  0
+    2.4909   -1.0386   -0.4049 C   0  0  0  0  0  0  0  0  0  0  0  0
+    3.1828   -0.0220    0.2666 C   0  0  0  0  0  0  0  0  0  0  0  0
+    4.6782   -0.1068    0.4279 C   0  0  0  0  0  0  0  0  0  0  0  0
+    5.2596    1.1903    0.4372 O   0  0  0  0  0  0  0  0  0  0  0  0
+    2.4474    1.0287    0.8302 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.0557    1.0775    0.7046 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.8944   -0.8797    0.2398 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -3.3632   -0.7815    0.1029 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -4.0489   -1.7513    0.4175 O   0  0  0  0  0  0  0  0  0  0  0  0
   1  2  1  0
   2  3  1  0
   3  4  2  0
@@ -3758,7 +3758,7 @@ Cn1ncc(-c2ccc(CO)cc2)cc1=O
 5.564
 
 >  <DeepChem_BBBP_Prob>  (49) 
-0.984
+0.7511
 
 $$$$
 PA_PYR_095
@@ -3832,7 +3832,7 @@ Cn1ncc(-c2ccc(C(=O)O)cc2)cc1=O
 5.564
 
 >  <DeepChem_BBBP_Prob>  (50) 
-0.984
+0.7014
 
 $$$$
 PA_PYR_096
@@ -3913,7 +3913,7 @@ Cn1ncc(-c2ccc(N3CCNCC3)cc2)cc1=O
 5.564
 
 >  <DeepChem_BBBP_Prob>  (51) 
-0.984
+0.8461
 
 $$$$
 PA_PYR_097
@@ -4000,7 +4000,7 @@ Cn1ncc(-c2ccc(N3CCN(CCO)CC3)cc2)cc1=O
 5.564
 
 >  <DeepChem_BBBP_Prob>  (52) 
-0.984
+0.7947
 
 $$$$
 PA_PYR_098
@@ -4072,7 +4072,7 @@ CNc1ccc(-c2cnn(C)c(=O)c2)cc1
 5.564
 
 >  <DeepChem_BBBP_Prob>  (53) 
-0.984
+0.8378
 
 $$$$
 PA_PYR_099
@@ -4142,7 +4142,7 @@ Cn1ncc(-c2ccc(Br)cc2)cc1=O
 5.489
 
 >  <DeepChem_BBBP_Prob>  (54) 
-0.982
+0.8883
 
 $$$$
 PA_PYR_100
@@ -4227,7 +4227,7 @@ Cn1ncc(-c2ccc(-c3ccc(N)c(F)c3)cc2)cc1=O
 5.144
 
 >  <DeepChem_BBBP_Prob>  (55) 
-0.968
+0.8418
 
 $$$$
 PA_PYR_101
@@ -4303,7 +4303,7 @@ Cn1ncc(-c2ccc(OCCO)cc2)cc1=O
 5.564
 
 >  <DeepChem_BBBP_Prob>  (56) 
-0.984
+0.7437
 
 $$$$
 PA_PYR_102
@@ -4382,7 +4382,7 @@ Cn1ncc(-c2ccc(C3CCNC3)cc2)cc1=O
 5.564
 
 >  <DeepChem_BBBP_Prob>  (57) 
-0.984
+0.8972
 
 $$$$
 PA_DUR_107
@@ -4460,7 +4460,7 @@ NCc1ccc(NC(=O)Nc2ccc(F)cc2)cc1
 4.128
 
 >  <DeepChem_BBBP_Prob>  (58) 
-0.8
+0.6974
 
 $$$$
 PA_DUR_108
@@ -4536,7 +4536,7 @@ O=C(Nc1ccc(O)cc1)Nc1ccc(F)cc1
 3.913
 
 >  <DeepChem_BBBP_Prob>  (59) 
-0.736
+0.7061
 
 $$$$
 PA_DUR_109
@@ -4614,7 +4614,7 @@ O=C(Nc1ccc(F)cc1)Nc1ccc(CO)cc1
 4.113
 
 >  <DeepChem_BBBP_Prob>  (60) 
-0.796
+0.7164
 
 $$$$
 PA_DUR_110
@@ -4694,7 +4694,7 @@ O=C(Nc1ccc(F)cc1)Nc1ccc(C(=O)O)cc1
 3.923
 
 >  <DeepChem_BBBP_Prob>  (61) 
-0.723
+0.6992
 
 $$$$
 PA_DUR_113
@@ -4772,7 +4772,7 @@ CNc1ccc(NC(=O)Nc2ccc(F)cc2)cc1
 3.583
 
 >  <DeepChem_BBBP_Prob>  (62) 
-0.618
+0.7377
 
 $$$$
 PA_DUR_114
@@ -4848,7 +4848,7 @@ O=C(Nc1ccc(F)cc1)Nc1ccc(Br)cc1
 3.664
 
 >  <DeepChem_BBBP_Prob>  (63) 
-0.724
+0.8129
 
 $$$$
 PA_DUR_116
@@ -4930,7 +4930,7 @@ O=C(Nc1ccc(F)cc1)Nc1ccc(OCCO)cc1
 4.173
 
 >  <DeepChem_BBBP_Prob>  (64) 
-0.812
+0.7076
 
 $$$$
 PA_DUR_117
@@ -5015,6 +5015,6 @@ O=C(Nc1ccc(F)cc1)Nc1ccc(C2CCNC2)cc1
 3.543
 
 >  <DeepChem_BBBP_Prob>  (65) 
-0.606
+0.7676
 
 $$$$

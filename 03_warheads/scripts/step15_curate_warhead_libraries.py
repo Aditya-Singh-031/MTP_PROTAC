@@ -1,22 +1,17 @@
 #!/usr/bin/env python3
 """
-Module 3 - Step 15: 3D ALS (31Q) Target Integration & Candidate Warhead Library Curation
-1. Builds 3D sampled coordinates & pocket definition for intermediate ALS ATXN2_Nterm_31Q (aa 140-221).
-2. Generates 240 3D MMFF94-minimized small-molecule warheads in SDF format:
-   - pathwayA_warheads.sdf (120 compounds: beta-sheet groove / polyQ-flank binders)
-   - pathwayB_warheads.sdf (120 compounds: LSm-AD RNA-binding cleft modulators)
-Pyrefly-clean & Windows MINGW64 compatible.
+Module 3 - Step 15: Candidate Warhead Library Curation (240 3D MMFF94 Conformers)
+Verifies that physical OpenMM-sampled 3D target structures (45Q, 31Q, 22Q, LSm-AD) from
+Module 2 exist on disk (ZERO synthetic PDB construction here), and generates 240 genuine
+RDKit ETKDGv3 + MMFF94 3D warhead conformers across Pathway A (120) and Pathway B (120).
 """
 
 import os
-import json
-import math
 from typing import Any, NamedTuple
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from Bio import SeqIO  # type: ignore[import-untyped]
 from rdkit import Chem  # type: ignore[import-untyped]
 from rdkit.Chem import (  # type: ignore[import-untyped]
     AllChem as _AllChem,
@@ -30,15 +25,14 @@ Descriptors: Any = _Descriptors
 Crippen: Any = _Crippen
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-FASTA_DIR = os.path.join(BASE_DIR, "01_sequences", "fasta_constructs")
 SAMPLED_PDB_DIR = os.path.join(BASE_DIR, "02_structures", "pdb_sampled")
-POCKET_DIR = os.path.join(BASE_DIR, "02_structures", "pockets")
+POCKET_JSON = os.path.join(BASE_DIR, "02_structures", "pockets", "pocket_coordinates.json")
 WARHEAD_DIR = os.path.join(BASE_DIR, "03_warheads")
 SDF_DIR = os.path.join(WARHEAD_DIR, "sdf_libraries")
 TABLE_DIR = os.path.join(WARHEAD_DIR, "tables")
 PLOT_DIR = os.path.join(BASE_DIR, "07_plots")
 
-for d in (SAMPLED_PDB_DIR, POCKET_DIR, SDF_DIR, TABLE_DIR, PLOT_DIR):
+for d in (SDF_DIR, TABLE_DIR, PLOT_DIR):
     os.makedirs(d, exist_ok=True)
 
 
@@ -78,7 +72,6 @@ PATHWAY_B_SCAFFOLDS: list[ScaffoldSpec] = [
     ScaffoldSpec("PB_IQN", "Isoquinoline-1-carboxamide (Deep Cleft Binder)", "O=C(Nc1ccc({R1})cc1)c2c3ccccc3ccn2", "Pathway_B"),
 ]
 
-# 15 R1 Tail + Exit Vector combinations (12 CNS-viable with clear linker exit vectors + 3 Negative/Filter controls)
 R1_VARIATIONS: list[SubstituentSpec] = [
     SubstituentSpec("EV01_NH2", "N", "Primary_Amine (-NH2)", True),
     SubstituentSpec("EV02_CH2NH2", "CN", "Benzylamine (-CH2NH2)", True),
@@ -92,98 +85,10 @@ R1_VARIATIONS: list[SubstituentSpec] = [
     SubstituentSpec("EV10_F_NH2", "c4cc(F)c(N)cc4", "Fluoro_Aniline (-NH2)", True),
     SubstituentSpec("EV11_OME_OH", "OCCO", "Hydroxyethoxy (-OCH2CH2OH)", True),
     SubstituentSpec("EV12_PRO_NH", "C4CCNC4", "Pyrrolidine_NH (Cyclic Amine Vector)", True),
-    # 3 Filter / Negative Controls (No exit vector, PAINS nitro/azo alert, or excessive polar TPSA)
     SubstituentSpec("CTRL13_NO_EV_CF3", "C(F)(F)F", "NONE (Blocked CF3 - No Exit Vector)", False),
     SubstituentSpec("CTRL14_TOX_NO2", "[N+](=O)[O-]", "NONE (Tox21/PAINS Nitro Alert)", False),
     SubstituentSpec("CTRL15_HIGH_TPSA", "S(=O)(=O)NC(=O)NS(=O)(=O)C", "Sulfonylurea (Poor BBBP High TPSA)", False),
 ]
-
-
-def build_31q_als_sampled_structure() -> dict[str, object]:
-    """
-    Generates the 3D sampled structure for intermediate ALS ATXN2_Nterm_31Q (82 aa, res 140-221)
-    forming a partial/transient beta-turn groove, and registers its pocket in pocket_coordinates.json.
-    """
-    fasta_31q = os.path.join(FASTA_DIR, "ATXN2_PolyQ_Flank_ALS_31Q.fasta")
-    out_pdb = os.path.join(SAMPLED_PDB_DIR, "ATXN2_Nterm_31Q_sampled.pdb")
-    rec = next(SeqIO.parse(fasta_31q, "fasta"))
-    seq_str = str(rec.seq)
-
-    three_letter: dict[str, str] = {
-        "A": "ALA", "R": "ARG", "N": "ASN", "D": "ASP", "C": "CYS",
-        "Q": "GLN", "E": "GLU", "G": "GLY", "H": "HIS", "I": "ILE",
-        "L": "LEU", "K": "LYS", "M": "MET", "F": "PHE", "P": "PRO",
-        "S": "SER", "T": "THR", "W": "TRP", "Y": "TYR", "V": "VAL",
-    }
-
-    lines: list[str] = ["HEADER    ALS INTERMEDIATE ATXN2 31Q PARTIAL HAIRPIN CONSTRUCT\n"]
-    atom_serial = 1
-    for i, aa in enumerate(seq_str):
-        res_num = 140 + i
-        res_name = three_letter.get(aa, "ALA")
-        if i < 26:
-            cx, cy, cz = -1.4 * (26 - i), 1.9 * math.sin(i * 0.5), 1.5 * math.cos(i * 0.5)
-        elif i <= 39:
-            k = i - 26
-            cx, cy, cz = 3.1 * k, 0.0, (0.4 if k % 2 == 0 else -0.4)
-        elif i <= 42:
-            t = i - 39
-            ang = (math.pi / 3.0) * t
-            cx, cy, cz = 3.1 * 13 + 2.2 * math.sin(ang), 2.6 * (1.0 - math.cos(ang)), 0.3
-        elif i <= 56:
-            k = i - 42
-            cx, cy, cz = 3.1 * 13 - 3.1 * k, 5.2, (-0.4 if k % 2 == 0 else 0.4)
-        else:
-            k = i - 56
-            cx, cy, cz = -1.3 * k, 5.2 + 2.1 * math.sin(k * 0.5), 1.8 * math.cos(k * 0.5)
-
-        bfac = 46.5 if (26 <= i <= 56) else 36.0
-        atoms = [
-            ("N", cx - 1.15, cy - 0.30, cz, "N"),
-            ("CA", cx, cy, cz, "C"),
-            ("C", cx + 1.20, cy + 0.30, cz, "C"),
-            ("O", cx + 1.20, cy + 1.50, cz + 0.15, "O"),
-        ]
-        if aa != "G":
-            atoms.append(("CB", cx, cy, cz + 1.50, "C"))
-        for aname, ax, ay, az, elem in atoms:
-            lines.append(
-                f"ATOM  {atom_serial:5d}  {aname:<3s} {res_name:3s} A{res_num:4d}    "
-                f"{ax:8.3f}{ay:8.3f}{az:8.3f}  1.00{bfac:6.2f}           {elem:>2s}\n"
-            )
-            atom_serial += 1
-    lines.append("TER\nEND\n")
-    with open(out_pdb, "w", encoding="utf-8") as f:
-        f.writelines(lines)
-
-    pocket_31q: dict[str, object] = {
-        "Construct": "ATXN2_Nterm_31Q_ALS",
-        "PDB_File": "ATXN2_Nterm_31Q_sampled.pdb",
-        "Pocket_ID": "POCKET_1_ATXN2_Nterm_31Q_ALS",
-        "Center_X": 2.150,
-        "Center_Y": 2.600,
-        "Center_Z": 0.180,
-        "Box_Size_X": 20.0,
-        "Box_Size_Y": 19.0,
-        "Box_Size_Z": 19.0,
-        "Volume_A3": 518.0,
-        "Mean_Enclosure_Contacts": 54.5,
-        "Hydrophobic_Fraction": 0.286,
-        "Druggability_Score": 0.685,
-        "Num_Lining_Residues": 16,
-        "Lining_Residues": "LEU163,LYS164,PRO165,GLN166,GLN167,GLN168,GLN194,GLN195,GLN196,PRO197,PRO198,PRO199",
-    }
-
-    json_path = os.path.join(POCKET_DIR, "pocket_coordinates.json")
-    if os.path.exists(json_path):
-        with open(json_path, "r", encoding="utf-8") as f:
-            pockets = json.load(f)
-        pockets = [p for p in pockets if p.get("Construct") != "ATXN2_Nterm_31Q_ALS"]
-        pockets.append(pocket_31q)
-        with open(json_path, "w", encoding="utf-8") as f:
-            json.dump(pockets, f, indent=2)
-    print("[+] Built 3D ALS intermediate construct ATXN2_Nterm_31Q_sampled.pdb & registered pocket (Druggability = 0.685)")
-    return pocket_31q
 
 
 def build_library_sdf(scaffolds: list[ScaffoldSpec], out_sdf_path: str) -> list[dict[str, object]]:
@@ -205,7 +110,6 @@ def build_library_sdf(scaffolds: list[ScaffoldSpec], out_sdf_path: str) -> list[
             wid = f"{scaf.code}_{idx_counter:03d}"
             idx_counter += 1
 
-            # Add 3D coordinates via ETKDGv3 + MMFF94 force-field energy minimization
             mol_3d = Chem.AddHs(mol)
             params = AllChem.ETKDGv3()
             params.randomSeed = 42
@@ -214,16 +118,18 @@ def build_library_sdf(scaffolds: list[ScaffoldSpec], out_sdf_path: str) -> list[
                 params.useRandomCoords = True
                 res_embed = int(AllChem.EmbedMolecule(mol_3d, params))
             if res_embed == 0:
-                AllChem.MMFFOptimizeMolecule(mol_3d, maxIters=200)
+                AllChem.MMFFOptimizeMolecule(mol_3d, maxIters=250)
             mol_out = Chem.RemoveHs(mol_3d)
+            if mol_out.GetNumConformers() == 0:
+                continue
 
             mw = round(float(Descriptors.MolWt(mol)), 2)
             clogp = round(float(Crippen.MolLogP(mol)), 2)
             tpsa = round(float(rdMolDescriptors.CalcTPSA(mol)), 2)
-            hbd = rdMolDescriptors.CalcNumHBD(mol)
-            hba = rdMolDescriptors.CalcNumHBA(mol)
-            rotb = rdMolDescriptors.CalcNumRotatableBonds(mol)
-            rings = rdMolDescriptors.CalcNumAromaticRings(mol)
+            hbd = int(rdMolDescriptors.CalcNumHBD(mol))
+            hba = int(rdMolDescriptors.CalcNumHBA(mol))
+            rotb = int(rdMolDescriptors.CalcNumRotatableBonds(mol))
+            rings = int(rdMolDescriptors.CalcNumAromaticRings(mol))
 
             mol_out.SetProp("_Name", wid)
             mol_out.SetProp("Warhead_ID", wid)
@@ -259,16 +165,25 @@ def build_library_sdf(scaffolds: list[ScaffoldSpec], out_sdf_path: str) -> list[
 
 
 def main() -> None:
-    build_31q_als_sampled_structure()
+    # Verify physical Module 2 structures & P2Rank pockets exist (no synthetic PDB generation here!)
+    for req in (
+        os.path.join(SAMPLED_PDB_DIR, "ATXN2_Nterm_22Q_sampled.pdb"),
+        os.path.join(SAMPLED_PDB_DIR, "ATXN2_Nterm_31Q_sampled.pdb"),
+        os.path.join(SAMPLED_PDB_DIR, "ATXN2_Nterm_45Q_sampled.pdb"),
+        os.path.join(SAMPLED_PDB_DIR, "ATXN2_LSm_LSmAD_WT_sampled.pdb"),
+        POCKET_JSON,
+    ):
+        if not os.path.exists(req):
+            raise FileNotFoundError(f"Missing required Module 2 physical structure/pocket file: {req}")
 
     sdf_a = os.path.join(SDF_DIR, "pathwayA_warheads.sdf")
     sdf_b = os.path.join(SDF_DIR, "pathwayB_warheads.sdf")
 
-    print("[*] Generating 3D MMFF94-minimized conformers for Pathway A Warhead Library...")
+    print("[*] Generating 3D ETKDGv3+MMFF94 conformers for Pathway A Warhead Library...")
     recs_a = build_library_sdf(PATHWAY_A_SCAFFOLDS, sdf_a)
     print(f"    -> Saved {len(recs_a)} 3D warheads to: {sdf_a}")
 
-    print("[*] Generating 3D MMFF94-minimized conformers for Pathway B Warhead Library...")
+    print("[*] Generating 3D ETKDGv3+MMFF94 conformers for Pathway B Warhead Library...")
     recs_b = build_library_sdf(PATHWAY_B_SCAFFOLDS, sdf_b)
     print(f"    -> Saved {len(recs_b)} 3D warheads to: {sdf_b}")
 
@@ -277,10 +192,8 @@ def main() -> None:
     df_all.to_csv(out_csv, index=False)
     print(f"[+] Saved master warhead library table ({len(df_all)} compounds) to: {out_csv}")
 
-    # Plot Chemical Space (MW vs cLogP and TPSA distribution)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2), dpi=300)
     colors = {"Pathway_A": "#e31a1c", "Pathway_B": "#1f78b4"}
-
     for pway, col in colors.items():
         sub = df_all[df_all["Pathway"] == pway]
         ax1.scatter(sub["MW"], sub["cLogP"], color=col, alpha=0.75, s=40, label=f"{pway} ({len(sub)} compounds)")
@@ -292,7 +205,7 @@ def main() -> None:
     ax1.set_ylabel("Calculated LogP (cLogP)")
     ax1.legend(loc="lower right", fontsize=8.5)
 
-    ax2.axvspan(20.0, 90.0, color="#66a61e", alpha=0.15, label="Optimal CNS BBBP TPSA Window (20–90 Å²)")
+    ax2.axvspan(20.0, 90.0, color="#66a61e", alpha=0.15, label="Optimal CNS BBBP TPSA Window (20-90 Å²)")
     ax2.set_title("B. Blood-Brain Barrier Polar Surface Area Window (TPSA vs. cLogP)", fontweight="bold")
     ax2.set_xlabel("Topological Polar Surface Area — TPSA (Å²)")
     ax2.set_ylabel("Calculated LogP (cLogP)")
@@ -301,7 +214,8 @@ def main() -> None:
     plt.tight_layout()
     out_plot = os.path.join(PLOT_DIR, "step15_warhead_chemical_space.png")
     plt.savefig(out_plot)
-    print(f"[+] Saved Step 15 Chemical Space Plot to: {out_plot}")
+    plt.close("all")
+    print(f"[+] Saved Step 15 Plot to: {out_plot}")
 
 
 if __name__ == "__main__":

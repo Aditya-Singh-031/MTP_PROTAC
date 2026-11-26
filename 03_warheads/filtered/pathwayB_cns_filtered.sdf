@@ -74,7 +74,7 @@ NCc1ccc(Nc2ncnc3ccccc23)cc1
 4.864
 
 >  <DeepChem_BBBP_Prob>  (1) 
-0.951
+0.676
 
 $$$$
 PB_QNZ_003
@@ -151,7 +151,7 @@ Oc1ccc(Nc2ncnc3ccccc23)cc1
 4.699
 
 >  <DeepChem_BBBP_Prob>  (2) 
-0.936
+0.6248
 
 $$$$
 PB_QNZ_004
@@ -230,7 +230,7 @@ OCc1ccc(Nc2ncnc3ccccc23)cc1
 4.844
 
 >  <DeepChem_BBBP_Prob>  (3) 
-0.949
+0.6884
 
 $$$$
 PB_QNZ_005
@@ -311,7 +311,7 @@ O=C(O)c1ccc(Nc2ncnc3ccccc23)cc1
 4.709
 
 >  <DeepChem_BBBP_Prob>  (4) 
-0.937
+0.6468
 
 $$$$
 PB_QNZ_008
@@ -390,7 +390,7 @@ CNc1ccc(Nc2ncnc3ccccc23)cc1
 4.359
 
 >  <DeepChem_BBBP_Prob>  (5) 
-0.893
+0.7297
 
 $$$$
 PB_QNZ_009
@@ -467,7 +467,7 @@ Brc1ccc(Nc2ncnc3ccccc23)cc1
 3.885
 
 >  <DeepChem_BBBP_Prob>  (6) 
-0.792
+0.8269
 
 $$$$
 PB_QNZ_011
@@ -550,7 +550,7 @@ OCCOc1ccc(Nc2ncnc3ccccc23)cc1
 4.909
 
 >  <DeepChem_BBBP_Prob>  (7) 
-0.954
+0.6713
 
 $$$$
 PB_QNZ_012
@@ -561,7 +561,7 @@ PB_QNZ_012
     5.4984    2.1459   -0.7582 C   0  0  0  0  0  0  0  0  0  0  0  0
     4.2228    1.6119   -0.5880 C   0  0  0  0  0  0  0  0  0  0  0  0
     4.0418    0.3024   -0.0695 C   0  0  0  0  0  0  0  0  0  0  0  0
-    2.7961   -0.3280    0.1340 C   0  0  0  0  0  0  0  0  0  0  0  0
+    2.7962   -0.3280    0.1339 C   0  0  0  0  0  0  0  0  0  0  0  0
     1.6123    0.3594   -0.2534 N   0  0  0  0  0  0  0  0  0  0  0  0
     0.2711    0.0553    0.0695 C   0  0  0  0  0  0  0  0  0  0  0  0
    -0.7534    0.5266   -0.7634 C   0  0  0  0  0  0  0  0  0  0  0  0
@@ -569,14 +569,14 @@ PB_QNZ_012
    -2.4644   -0.3682    0.7182 C   0  0  0  0  0  0  0  0  0  0  0  0
    -3.9112   -0.6095    1.0896 C   0  0  2  0  0  0  0  0  0  0  0  0
    -4.7615   -1.2550   -0.0155 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -5.8768   -0.2576   -0.2851 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -6.0315    0.4440    0.9866 N   0  0  0  0  0  0  0  0  0  0  0  0
+   -5.8768   -0.2575   -0.2851 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -6.0315    0.4441    0.9866 N   0  0  0  0  0  0  0  0  0  0  0  0
    -4.6605    0.6814    1.4464 C   0  0  0  0  0  0  0  0  0  0  0  0
    -1.4449   -0.8025    1.5733 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -0.0988   -0.5821    1.2567 C   0  0  0  0  0  0  0  0  0  0  0  0
-    2.7022   -1.5609    0.6639 N   0  0  0  0  0  0  0  0  0  0  0  0
+   -0.0988   -0.5822    1.2567 C   0  0  0  0  0  0  0  0  0  0  0  0
+    2.7022   -1.5610    0.6639 N   0  0  0  0  0  0  0  0  0  0  0  0
     3.8474   -2.1748    0.9713 C   0  0  0  0  0  0  0  0  0  0  0  0
-    5.0790   -1.6831    0.8036 N   0  0  0  0  0  0  0  0  0  0  0  0
+    5.0790   -1.6830    0.8036 N   0  0  0  0  0  0  0  0  0  0  0  0
     5.1668   -0.4529    0.2914 C   0  0  0  0  0  0  0  0  0  0  0  0
     6.4285    0.1011    0.1100 C   0  0  0  0  0  0  0  0  0  0  0  0
   1  2  2  0
@@ -636,7 +636,7 @@ c1ccc2c(Nc3ccc(C4CCNC4)cc3)ncnc2c1
 4.329
 
 >  <DeepChem_BBBP_Prob>  (8) 
-0.89
+0.8014
 
 $$$$
 PB_QNZ_013
@@ -719,7 +719,7 @@ FC(F)(F)c1ccc(Nc2ncnc3ccccc23)cc1
 3.76
 
 >  <DeepChem_BBBP_Prob>  (9) 
-0.757
+0.8362
 
 $$$$
 PB_PZP_016
@@ -792,7 +792,7 @@ Nc1ccc(-c2cc3ncccn3n2)cc1
 5.564
 
 >  <DeepChem_BBBP_Prob>  (10) 
-0.984
+0.7775
 
 $$$$
 PB_PZP_017
@@ -867,7 +867,7 @@ NCc1ccc(-c2cc3ncccn3n2)cc1
 5.564
 
 >  <DeepChem_BBBP_Prob>  (11) 
-0.984
+0.7417
 
 $$$$
 PB_PZP_018
@@ -940,7 +940,7 @@ Oc1ccc(-c2cc3ncccn3n2)cc1
 5.514
 
 >  <DeepChem_BBBP_Prob>  (12) 
-0.982
+0.6888
 
 $$$$
 PB_PZP_019
@@ -1015,7 +1015,7 @@ OCc1ccc(-c2cc3ncccn3n2)cc1
 5.564
 
 >  <DeepChem_BBBP_Prob>  (13) 
-0.984
+0.7267
 
 $$$$
 PB_PZP_020
@@ -1092,7 +1092,7 @@ O=C(O)c1ccc(-c2cc3ncccn3n2)cc1
 5.519
 
 >  <DeepChem_BBBP_Prob>  (14) 
-0.983
+0.71
 
 $$$$
 PB_PZP_021
@@ -1176,7 +1176,7 @@ c1cnc2cc(-c3ccc(N4CCNCC4)cc3)nn2c1
 5.564
 
 >  <DeepChem_BBBP_Prob>  (15) 
-0.984
+0.8303
 
 $$$$
 PB_PZP_022
@@ -1266,7 +1266,7 @@ OCCN1CCN(c2ccc(-c3cc4ncccn4n3)cc2)CC1
 5.564
 
 >  <DeepChem_BBBP_Prob>  (16) 
-0.984
+0.8084
 
 $$$$
 PB_PZP_023
@@ -1341,7 +1341,7 @@ CNc1ccc(-c2cc3ncccn3n2)cc1
 5.344
 
 >  <DeepChem_BBBP_Prob>  (17) 
-0.977
+0.8081
 
 $$$$
 PB_PZP_024
@@ -1414,7 +1414,7 @@ Brc1ccc(-c2cc3ncccn3n2)cc1
 4.699
 
 >  <DeepChem_BBBP_Prob>  (18) 
-0.936
+0.8472
 
 $$$$
 PB_PZP_025
@@ -1502,7 +1502,7 @@ Nc1ccc(-c2ccc(-c3cc4ncccn4n3)cc2)cc1F
 4.284
 
 >  <DeepChem_BBBP_Prob>  (19) 
-0.882
+0.7751
 
 $$$$
 PB_PZP_026
@@ -1581,7 +1581,7 @@ OCCOc1ccc(-c2cc3ncccn3n2)cc1
 5.564
 
 >  <DeepChem_BBBP_Prob>  (20) 
-0.984
+0.763
 
 $$$$
 PB_PZP_027
@@ -1663,7 +1663,7 @@ c1cnc2cc(-c3ccc(C4CCNC4)cc3)nn2c1
 5.329
 
 >  <DeepChem_BBBP_Prob>  (21) 
-0.977
+0.8769
 
 $$$$
 PB_IND_032
@@ -1744,7 +1744,7 @@ NCc1ccc(NC(=O)c2cnn3ccccc23)cc1
 5.254
 
 >  <DeepChem_BBBP_Prob>  (22) 
-0.974
+0.7195
 
 $$$$
 PB_IND_033
@@ -1823,7 +1823,7 @@ O=C(Nc1ccc(O)cc1)c1cnn2ccccc12
 5.134
 
 >  <DeepChem_BBBP_Prob>  (23) 
-0.968
+0.7075
 
 $$$$
 PB_IND_034
@@ -1904,7 +1904,7 @@ O=C(Nc1ccc(CO)cc1)c1cnn2ccccc12
 5.239
 
 >  <DeepChem_BBBP_Prob>  (24) 
-0.973
+0.7207
 
 $$$$
 PB_IND_035
@@ -1987,7 +1987,7 @@ O=C(O)c1ccc(NC(=O)c2cnn3ccccc23)cc1
 5.139
 
 >  <DeepChem_BBBP_Prob>  (25) 
-0.961
+0.6895
 
 $$$$
 PB_IND_038
@@ -2068,7 +2068,7 @@ CNc1ccc(NC(=O)c2cnn3ccccc23)cc1
 4.964
 
 >  <DeepChem_BBBP_Prob>  (26) 
-0.958
+0.7582
 
 $$$$
 PB_IND_039
@@ -2147,7 +2147,7 @@ O=C(Nc1ccc(Br)cc1)c1cnn2ccccc12
 4.714
 
 >  <DeepChem_BBBP_Prob>  (27) 
-0.938
+0.8166
 
 $$$$
 PB_IND_040
@@ -2241,7 +2241,7 @@ Nc1ccc(-c2ccc(NC(=O)c3cnn4ccccc34)cc2)cc1F
 3.809
 
 >  <DeepChem_BBBP_Prob>  (28) 
-0.775
+0.7237
 
 $$$$
 PB_IND_041
@@ -2326,7 +2326,7 @@ O=C(Nc1ccc(OCCO)cc1)c1cnn2ccccc12
 5.279
 
 >  <DeepChem_BBBP_Prob>  (29) 
-0.974
+0.7207
 
 $$$$
 PB_IND_042
@@ -2414,7 +2414,7 @@ O=C(Nc1ccc(C2CCNC2)cc1)c1cnn2ccccc12
 4.949
 
 >  <DeepChem_BBBP_Prob>  (30) 
-0.958
+0.7684
 
 $$$$
 PB_BZM_046
@@ -2487,7 +2487,7 @@ Nc1ccc(-c2nc3ccccc3[nH]2)cc1
 4.874
 
 >  <DeepChem_BBBP_Prob>  (31) 
-0.951
+0.6868
 
 $$$$
 PB_BZM_047
@@ -2562,7 +2562,7 @@ NCc1ccc(-c2nc3ccccc3[nH]2)cc1
 4.934
 
 >  <DeepChem_BBBP_Prob>  (32) 
-0.956
+0.6767
 
 $$$$
 PB_BZM_048
@@ -2635,7 +2635,7 @@ Oc1ccc(-c2nc3ccccc3[nH]2)cc1
 4.809
 
 >  <DeepChem_BBBP_Prob>  (33) 
-0.946
+0.6173
 
 $$$$
 PB_BZM_049
@@ -2710,7 +2710,7 @@ OCc1ccc(-c2nc3ccccc3[nH]2)cc1
 4.919
 
 >  <DeepChem_BBBP_Prob>  (34) 
-0.955
+0.6902
 
 $$$$
 PB_BZM_050
@@ -2787,7 +2787,7 @@ O=C(O)c1ccc(-c2nc3ccccc3[nH]2)cc1
 4.814
 
 >  <DeepChem_BBBP_Prob>  (35) 
-0.947
+0.6771
 
 $$$$
 PB_BZM_053
@@ -2862,7 +2862,7 @@ CNc1ccc(-c2nc3ccccc3[nH]2)cc1
 4.509
 
 >  <DeepChem_BBBP_Prob>  (36) 
-0.914
+0.7192
 
 $$$$
 PB_BZM_054
@@ -2935,7 +2935,7 @@ Brc1ccc(-c2nc3ccccc3[nH]2)cc1
 3.508
 
 >  <DeepChem_BBBP_Prob>  (37) 
-0.671
+0.818
 
 $$$$
 PB_BZM_056
@@ -3014,7 +3014,7 @@ OCCOc1ccc(-c2nc3ccccc3[nH]2)cc1
 4.979
 
 >  <DeepChem_BBBP_Prob>  (38) 
-0.959
+0.7023
 
 $$$$
 PB_BZM_057
@@ -3096,7 +3096,7 @@ c1ccc2[nH]c(-c3ccc(C4CCNC4)cc3)nc2c1
 4.469
 
 >  <DeepChem_BBBP_Prob>  (39) 
-0.91
+0.8031
 
 $$$$
 PB_THP_062
@@ -3173,7 +3173,7 @@ NCc1ccc(Nc2ncnc3sccc23)cc1
 4.834
 
 >  <DeepChem_BBBP_Prob>  (40) 
-0.948
+0.6254
 
 $$$$
 PB_THP_063
@@ -3248,7 +3248,7 @@ Oc1ccc(Nc2ncnc3sccc23)cc1
 4.639
 
 >  <DeepChem_BBBP_Prob>  (41) 
-0.93
+0.6013
 
 $$$$
 PB_THP_064
@@ -3325,7 +3325,7 @@ OCc1ccc(Nc2ncnc3sccc23)cc1
 4.814
 
 >  <DeepChem_BBBP_Prob>  (42) 
-0.947
+0.6369
 
 $$$$
 PB_THP_065
@@ -3404,7 +3404,7 @@ O=C(O)c1ccc(Nc2ncnc3sccc23)cc1
 4.649
 
 >  <DeepChem_BBBP_Prob>  (43) 
-0.931
+0.5933
 
 $$$$
 PB_THP_068
@@ -3481,7 +3481,7 @@ CNc1ccc(Nc2ncnc3sccc23)cc1
 4.299
 
 >  <DeepChem_BBBP_Prob>  (44) 
-0.883
+0.6912
 
 $$$$
 PB_THP_069
@@ -3556,7 +3556,7 @@ Brc1ccc(Nc2ncnc3sccc23)cc1
 3.855
 
 >  <DeepChem_BBBP_Prob>  (45) 
-0.785
+0.7965
 
 $$$$
 PB_THP_071
@@ -3637,7 +3637,7 @@ OCCOc1ccc(Nc2ncnc3sccc23)cc1
 4.874
 
 >  <DeepChem_BBBP_Prob>  (46) 
-0.952
+0.645
 
 $$$$
 PB_THP_072
@@ -3721,7 +3721,7 @@ c1nc(Nc2ccc(C3CCNC3)cc2)c2ccsc2n1
 4.269
 
 >  <DeepChem_BBBP_Prob>  (47) 
-0.88
+0.7393
 
 $$$$
 PB_THP_073
@@ -3802,7 +3802,7 @@ FC(F)(F)c1ccc(Nc2ncnc3sccc23)cc1
 3.73
 
 >  <DeepChem_BBBP_Prob>  (48) 
-0.748
+0.8037
 
 $$$$
 PB_PPR_077
@@ -3879,82 +3879,7 @@ NCc1ccc(Nc2ncnc3[nH]ccc23)cc1
 4.513
 
 >  <DeepChem_BBBP_Prob>  (49) 
-0.872
-
-$$$$
-PB_PPR_078
-     RDKit          3D
-
- 17 19  0  0  0  0  0  0  0  0999 V2000
-    4.8550    0.9327   -0.6983 O   0  0  0  0  0  0  0  0  0  0  0  0
-    3.6536    0.5721   -0.1655 C   0  0  0  0  0  0  0  0  0  0  0  0
-    2.7026    0.0290   -1.0190 C   0  0  0  0  0  0  0  0  0  0  0  0
-    1.4562   -0.3545   -0.5159 C   0  0  0  0  0  0  0  0  0  0  0  0
-    1.1498   -0.1851    0.8397 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -0.0775   -0.5806    1.4109 N   0  0  0  0  0  0  0  0  0  0  0  0
-   -1.2946   -0.8365    0.7598 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -1.9676   -1.9499    1.1451 N   0  0  0  0  0  0  0  0  0  0  0  0
-   -3.1467   -2.2289    0.5545 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -3.7883   -1.5259   -0.3926 N   0  0  0  0  0  0  0  0  0  0  0  0
-   -3.1073   -0.4188   -0.7196 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -3.5251    0.5059   -1.6372 N   0  0  0  0  0  0  0  0  0  0  0  0
-   -2.6120    1.5258   -1.7162 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -1.5903    1.2412   -0.8341 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -1.8888   -0.0029   -0.2049 C   0  0  0  0  0  0  0  0  0  0  0  0
-    2.1342    0.3477    1.6855 C   0  0  0  0  0  0  0  0  0  0  0  0
-    3.3820    0.7334    1.1874 C   0  0  0  0  0  0  0  0  0  0  0  0
-  1  2  1  0
-  2  3  1  0
-  3  4  2  0
-  4  5  1  0
-  5  6  1  0
-  6  7  1  0
-  7  8  1  0
-  8  9  2  0
-  9 10  1  0
- 10 11  2  0
- 11 12  1  0
- 12 13  1  0
- 13 14  2  0
- 14 15  1  0
-  5 16  2  0
- 16 17  1  0
- 17  2  2  0
- 15  7  2  0
- 15 11  1  0
-M  END
->  <Warhead_ID>  (50) 
-PB_PPR_078
-
->  <Pathway>  (50) 
-Pathway_B
-
->  <Scaffold_Family>  (50) 
-Pyrrolo[2,3-d]pyrimidine (Hinge/Cleft Binder)
-
->  <Substituent_ID>  (50) 
-EV03_OH
-
->  <Exit_Vector_Type>  (50) 
-Phenolic_Hydroxyl (-OH)
-
->  <SMILES>  (50) 
-Oc1ccc(Nc2ncnc3[nH]ccc23)cc1
-
->  <MW>  (50) 
-226.24
-
->  <cLogP>  (50) 
-2.41
-
->  <TPSA>  (50) 
-73.83
-
->  <CNS_MPO_Score>  (50) 
-4.388
-
->  <DeepChem_BBBP_Prob>  (50) 
-0.861
+0.6079
 
 $$$$
 PB_PPR_079
@@ -4000,38 +3925,38 @@ PB_PPR_079
  16  8  2  0
  16 12  1  0
 M  END
->  <Warhead_ID>  (51) 
+>  <Warhead_ID>  (50) 
 PB_PPR_079
 
->  <Pathway>  (51) 
+>  <Pathway>  (50) 
 Pathway_B
 
->  <Scaffold_Family>  (51) 
+>  <Scaffold_Family>  (50) 
 Pyrrolo[2,3-d]pyrimidine (Hinge/Cleft Binder)
 
->  <Substituent_ID>  (51) 
+>  <Substituent_ID>  (50) 
 EV04_CH2OH
 
->  <Exit_Vector_Type>  (51) 
+>  <Exit_Vector_Type>  (50) 
 Hydroxymethyl (-CH2OH)
 
->  <SMILES>  (51) 
+>  <SMILES>  (50) 
 OCc1ccc(Nc2ncnc3[nH]ccc23)cc1
 
->  <MW>  (51) 
+>  <MW>  (50) 
 240.27
 
->  <cLogP>  (51) 
+>  <cLogP>  (50) 
 2.19
 
->  <TPSA>  (51) 
+>  <TPSA>  (50) 
 73.83
 
->  <CNS_MPO_Score>  (51) 
+>  <CNS_MPO_Score>  (50) 
 4.498
 
->  <DeepChem_BBBP_Prob>  (51) 
-0.881
+>  <DeepChem_BBBP_Prob>  (50) 
+0.5706
 
 $$$$
 PB_PPR_080
@@ -4079,38 +4004,38 @@ PB_PPR_080
  17  9  2  0
  17 13  1  0
 M  END
->  <Warhead_ID>  (52) 
+>  <Warhead_ID>  (51) 
 PB_PPR_080
 
->  <Pathway>  (52) 
+>  <Pathway>  (51) 
 Pathway_B
 
->  <Scaffold_Family>  (52) 
+>  <Scaffold_Family>  (51) 
 Pyrrolo[2,3-d]pyrimidine (Hinge/Cleft Binder)
 
->  <Substituent_ID>  (52) 
+>  <Substituent_ID>  (51) 
 EV05_COOH
 
->  <Exit_Vector_Type>  (52) 
+>  <Exit_Vector_Type>  (51) 
 Carboxylic_Acid (-COOH)
 
->  <SMILES>  (52) 
+>  <SMILES>  (51) 
 O=C(O)c1ccc(Nc2ncnc3[nH]ccc23)cc1
 
->  <MW>  (52) 
+>  <MW>  (51) 
 254.25
 
->  <cLogP>  (52) 
+>  <cLogP>  (51) 
 2.4
 
->  <TPSA>  (52) 
+>  <TPSA>  (51) 
 90.9
 
->  <CNS_MPO_Score>  (52) 
+>  <CNS_MPO_Score>  (51) 
 4.363
 
->  <DeepChem_BBBP_Prob>  (52) 
-0.8
+>  <DeepChem_BBBP_Prob>  (51) 
+0.5642
 
 $$$$
 PB_PPR_083
@@ -4156,38 +4081,38 @@ PB_PPR_083
  16  8  2  0
  16 12  1  0
 M  END
->  <Warhead_ID>  (53) 
+>  <Warhead_ID>  (52) 
 PB_PPR_083
 
->  <Pathway>  (53) 
+>  <Pathway>  (52) 
 Pathway_B
 
->  <Scaffold_Family>  (53) 
+>  <Scaffold_Family>  (52) 
 Pyrrolo[2,3-d]pyrimidine (Hinge/Cleft Binder)
 
->  <Substituent_ID>  (53) 
+>  <Substituent_ID>  (52) 
 EV08_NHCH3
 
->  <Exit_Vector_Type>  (53) 
+>  <Exit_Vector_Type>  (52) 
 Secondary_Amine (-NHMe)
 
->  <SMILES>  (53) 
+>  <SMILES>  (52) 
 CNc1ccc(Nc2ncnc3[nH]ccc23)cc1
 
->  <MW>  (53) 
+>  <MW>  (52) 
 239.28
 
->  <cLogP>  (53) 
+>  <cLogP>  (52) 
 2.74
 
->  <TPSA>  (53) 
+>  <TPSA>  (52) 
 65.63
 
->  <CNS_MPO_Score>  (53) 
+>  <CNS_MPO_Score>  (52) 
 4.223
 
->  <DeepChem_BBBP_Prob>  (53) 
-0.825
+>  <DeepChem_BBBP_Prob>  (52) 
+0.6128
 
 $$$$
 PB_PPR_084
@@ -4231,38 +4156,38 @@ PB_PPR_084
  15  7  2  0
  15 11  1  0
 M  END
->  <Warhead_ID>  (54) 
+>  <Warhead_ID>  (53) 
 PB_PPR_084
 
->  <Pathway>  (54) 
+>  <Pathway>  (53) 
 Pathway_B
 
->  <Scaffold_Family>  (54) 
+>  <Scaffold_Family>  (53) 
 Pyrrolo[2,3-d]pyrimidine (Hinge/Cleft Binder)
 
->  <Substituent_ID>  (54) 
+>  <Substituent_ID>  (53) 
 EV09_ARYL_BR
 
->  <Exit_Vector_Type>  (54) 
+>  <Exit_Vector_Type>  (53) 
 Aryl_Bromide (Cross-Coupling Vector)
 
->  <SMILES>  (54) 
+>  <SMILES>  (53) 
 Brc1ccc(Nc2ncnc3[nH]ccc23)cc1
 
->  <MW>  (54) 
+>  <MW>  (53) 
 289.14
 
->  <cLogP>  (54) 
+>  <cLogP>  (53) 
 3.46
 
->  <TPSA>  (54) 
+>  <TPSA>  (53) 
 53.6
 
->  <CNS_MPO_Score>  (54) 
+>  <CNS_MPO_Score>  (53) 
 4.319
 
->  <DeepChem_BBBP_Prob>  (54) 
-0.887
+>  <DeepChem_BBBP_Prob>  (53) 
+0.7752
 
 $$$$
 PB_PPR_086
@@ -4312,38 +4237,38 @@ PB_PPR_086
  18 10  2  0
  18 14  1  0
 M  END
->  <Warhead_ID>  (55) 
+>  <Warhead_ID>  (54) 
 PB_PPR_086
 
->  <Pathway>  (55) 
+>  <Pathway>  (54) 
 Pathway_B
 
->  <Scaffold_Family>  (55) 
+>  <Scaffold_Family>  (54) 
 Pyrrolo[2,3-d]pyrimidine (Hinge/Cleft Binder)
 
->  <Substituent_ID>  (55) 
+>  <Substituent_ID>  (54) 
 EV11_OME_OH
 
->  <Exit_Vector_Type>  (55) 
+>  <Exit_Vector_Type>  (54) 
 Hydroxyethoxy (-OCH2CH2OH)
 
->  <SMILES>  (55) 
+>  <SMILES>  (54) 
 OCCOc1ccc(Nc2ncnc3[nH]ccc23)cc1
 
->  <MW>  (55) 
+>  <MW>  (54) 
 270.29
 
->  <cLogP>  (55) 
+>  <cLogP>  (54) 
 2.07
 
->  <TPSA>  (55) 
+>  <TPSA>  (54) 
 83.06
 
->  <CNS_MPO_Score>  (55) 
+>  <CNS_MPO_Score>  (54) 
 4.558
 
->  <DeepChem_BBBP_Prob>  (55) 
-0.871
+>  <DeepChem_BBBP_Prob>  (54) 
+0.5928
 
 $$$$
 PB_PPR_087
@@ -4396,38 +4321,38 @@ PB_PPR_087
  20 16  1  0
  13  9  1  0
 M  END
->  <Warhead_ID>  (56) 
+>  <Warhead_ID>  (55) 
 PB_PPR_087
 
->  <Pathway>  (56) 
+>  <Pathway>  (55) 
 Pathway_B
 
->  <Scaffold_Family>  (56) 
+>  <Scaffold_Family>  (55) 
 Pyrrolo[2,3-d]pyrimidine (Hinge/Cleft Binder)
 
->  <Substituent_ID>  (56) 
+>  <Substituent_ID>  (55) 
 EV12_PRO_NH
 
->  <Exit_Vector_Type>  (56) 
+>  <Exit_Vector_Type>  (55) 
 Pyrrolidine_NH (Cyclic Amine Vector)
 
->  <SMILES>  (56) 
+>  <SMILES>  (55) 
 c1nc(Nc2ccc(C3CCNC3)cc2)c2cc[nH]c2n1
 
->  <MW>  (56) 
+>  <MW>  (55) 
 279.35
 
->  <cLogP>  (56) 
+>  <cLogP>  (55) 
 2.78
 
->  <TPSA>  (56) 
+>  <TPSA>  (55) 
 65.63
 
->  <CNS_MPO_Score>  (56) 
+>  <CNS_MPO_Score>  (55) 
 4.203
 
->  <DeepChem_BBBP_Prob>  (56) 
-0.822
+>  <DeepChem_BBBP_Prob>  (55) 
+0.6998
 
 $$$$
 PB_PPR_088
@@ -4477,38 +4402,38 @@ PB_PPR_088
  18 10  2  0
  18 14  1  0
 M  END
->  <Warhead_ID>  (57) 
+>  <Warhead_ID>  (56) 
 PB_PPR_088
 
->  <Pathway>  (57) 
+>  <Pathway>  (56) 
 Pathway_B
 
->  <Scaffold_Family>  (57) 
+>  <Scaffold_Family>  (56) 
 Pyrrolo[2,3-d]pyrimidine (Hinge/Cleft Binder)
 
->  <Substituent_ID>  (57) 
+>  <Substituent_ID>  (56) 
 CTRL13_NO_EV_CF3
 
->  <Exit_Vector_Type>  (57) 
+>  <Exit_Vector_Type>  (56) 
 NONE (Blocked CF3 - No Exit Vector)
 
->  <SMILES>  (57) 
+>  <SMILES>  (56) 
 FC(F)(F)c1ccc(Nc2ncnc3[nH]ccc23)cc1
 
->  <MW>  (57) 
+>  <MW>  (56) 
 278.24
 
->  <cLogP>  (57) 
+>  <cLogP>  (56) 
 3.72
 
->  <TPSA>  (57) 
+>  <TPSA>  (56) 
 53.6
 
->  <CNS_MPO_Score>  (57) 
+>  <CNS_MPO_Score>  (56) 
 4.059
 
->  <DeepChem_BBBP_Prob>  (57) 
-0.836
+>  <DeepChem_BBBP_Prob>  (56) 
+0.7921
 
 $$$$
 PB_OXI_091
@@ -4554,38 +4479,38 @@ PB_OXI_091
  16  7  1  0
  16 11  1  0
 M  END
->  <Warhead_ID>  (58) 
+>  <Warhead_ID>  (57) 
 PB_OXI_091
 
->  <Pathway>  (58) 
+>  <Pathway>  (57) 
 Pathway_B
 
->  <Scaffold_Family>  (58) 
+>  <Scaffold_Family>  (57) 
 Oxindole-3-ylidene (LSm-AD Selectivity Core)
 
->  <Substituent_ID>  (58) 
+>  <Substituent_ID>  (57) 
 EV01_NH2
 
->  <Exit_Vector_Type>  (58) 
+>  <Exit_Vector_Type>  (57) 
 Primary_Amine (-NH2)
 
->  <SMILES>  (58) 
+>  <SMILES>  (57) 
 Nc1ccc(/C=C2\C(=O)Nc3ccccc32)cc1
 
->  <MW>  (58) 
+>  <MW>  (57) 
 236.27
 
->  <cLogP>  (58) 
+>  <cLogP>  (57) 
 2.76
 
->  <TPSA>  (58) 
+>  <TPSA>  (57) 
 55.12
 
->  <CNS_MPO_Score>  (58) 
+>  <CNS_MPO_Score>  (57) 
 4.899
 
->  <DeepChem_BBBP_Prob>  (58) 
-0.953
+>  <DeepChem_BBBP_Prob>  (57) 
+0.8027
 
 $$$$
 PB_OXI_092
@@ -4633,38 +4558,38 @@ PB_OXI_092
  17  8  1  0
  17 12  1  0
 M  END
->  <Warhead_ID>  (59) 
+>  <Warhead_ID>  (58) 
 PB_OXI_092
 
->  <Pathway>  (59) 
+>  <Pathway>  (58) 
 Pathway_B
 
->  <Scaffold_Family>  (59) 
+>  <Scaffold_Family>  (58) 
 Oxindole-3-ylidene (LSm-AD Selectivity Core)
 
->  <Substituent_ID>  (59) 
+>  <Substituent_ID>  (58) 
 EV02_CH2NH2
 
->  <Exit_Vector_Type>  (59) 
+>  <Exit_Vector_Type>  (58) 
 Benzylamine (-CH2NH2)
 
->  <SMILES>  (59) 
+>  <SMILES>  (58) 
 NCc1ccc(/C=C2\C(=O)Nc3ccccc32)cc1
 
->  <MW>  (59) 
+>  <MW>  (58) 
 250.3
 
->  <cLogP>  (59) 
+>  <cLogP>  (58) 
 2.64
 
->  <TPSA>  (59) 
+>  <TPSA>  (58) 
 55.12
 
->  <CNS_MPO_Score>  (59) 
+>  <CNS_MPO_Score>  (58) 
 4.959
 
->  <DeepChem_BBBP_Prob>  (59) 
-0.958
+>  <DeepChem_BBBP_Prob>  (58) 
+0.8056
 
 $$$$
 PB_OXI_093
@@ -4710,38 +4635,38 @@ PB_OXI_093
  18 12  2  0
   9  4  1  0
 M  END
->  <Warhead_ID>  (60) 
+>  <Warhead_ID>  (59) 
 PB_OXI_093
 
->  <Pathway>  (60) 
+>  <Pathway>  (59) 
 Pathway_B
 
->  <Scaffold_Family>  (60) 
+>  <Scaffold_Family>  (59) 
 Oxindole-3-ylidene (LSm-AD Selectivity Core)
 
->  <Substituent_ID>  (60) 
+>  <Substituent_ID>  (59) 
 EV03_OH
 
->  <Exit_Vector_Type>  (60) 
+>  <Exit_Vector_Type>  (59) 
 Phenolic_Hydroxyl (-OH)
 
->  <SMILES>  (60) 
+>  <SMILES>  (59) 
 O=C1Nc2ccccc2/C1=C/c1ccc(O)cc1
 
->  <MW>  (60) 
+>  <MW>  (59) 
 237.26
 
->  <cLogP>  (60) 
+>  <cLogP>  (59) 
 2.88
 
->  <TPSA>  (60) 
+>  <TPSA>  (59) 
 49.33
 
->  <CNS_MPO_Score>  (60) 
+>  <CNS_MPO_Score>  (59) 
 4.839
 
->  <DeepChem_BBBP_Prob>  (60) 
-0.949
+>  <DeepChem_BBBP_Prob>  (59) 
+0.6853
 
 $$$$
 PB_OXI_094
@@ -4789,38 +4714,38 @@ PB_OXI_094
  19 12  2  0
   9  4  1  0
 M  END
->  <Warhead_ID>  (61) 
+>  <Warhead_ID>  (60) 
 PB_OXI_094
 
->  <Pathway>  (61) 
+>  <Pathway>  (60) 
 Pathway_B
 
->  <Scaffold_Family>  (61) 
+>  <Scaffold_Family>  (60) 
 Oxindole-3-ylidene (LSm-AD Selectivity Core)
 
->  <Substituent_ID>  (61) 
+>  <Substituent_ID>  (60) 
 EV04_CH2OH
 
->  <Exit_Vector_Type>  (61) 
+>  <Exit_Vector_Type>  (60) 
 Hydroxymethyl (-CH2OH)
 
->  <SMILES>  (61) 
+>  <SMILES>  (60) 
 O=C1Nc2ccccc2/C1=C/c1ccc(CO)cc1
 
->  <MW>  (61) 
+>  <MW>  (60) 
 251.28
 
->  <cLogP>  (61) 
+>  <cLogP>  (60) 
 2.67
 
->  <TPSA>  (61) 
+>  <TPSA>  (60) 
 49.33
 
->  <CNS_MPO_Score>  (61) 
+>  <CNS_MPO_Score>  (60) 
 4.944
 
->  <DeepChem_BBBP_Prob>  (61) 
-0.957
+>  <DeepChem_BBBP_Prob>  (60) 
+0.7744
 
 $$$$
 PB_OXI_095
@@ -4870,38 +4795,38 @@ PB_OXI_095
  20 12  2  0
   9  4  1  0
 M  END
->  <Warhead_ID>  (62) 
+>  <Warhead_ID>  (61) 
 PB_OXI_095
 
->  <Pathway>  (62) 
+>  <Pathway>  (61) 
 Pathway_B
 
->  <Scaffold_Family>  (62) 
+>  <Scaffold_Family>  (61) 
 Oxindole-3-ylidene (LSm-AD Selectivity Core)
 
->  <Substituent_ID>  (62) 
+>  <Substituent_ID>  (61) 
 EV05_COOH
 
->  <Exit_Vector_Type>  (62) 
+>  <Exit_Vector_Type>  (61) 
 Carboxylic_Acid (-COOH)
 
->  <SMILES>  (62) 
+>  <SMILES>  (61) 
 O=C1Nc2ccccc2/C1=C/c1ccc(C(=O)O)cc1
 
->  <MW>  (62) 
+>  <MW>  (61) 
 265.27
 
->  <cLogP>  (62) 
+>  <cLogP>  (61) 
 2.88
 
->  <TPSA>  (62) 
+>  <TPSA>  (61) 
 66.4
 
->  <CNS_MPO_Score>  (62) 
+>  <CNS_MPO_Score>  (61) 
 4.839
 
->  <DeepChem_BBBP_Prob>  (62) 
-0.949
+>  <DeepChem_BBBP_Prob>  (61) 
+0.751
 
 $$$$
 PB_OXI_098
@@ -4949,38 +4874,38 @@ PB_OXI_098
  17  8  1  0
  17 12  1  0
 M  END
->  <Warhead_ID>  (63) 
+>  <Warhead_ID>  (62) 
 PB_OXI_098
 
->  <Pathway>  (63) 
+>  <Pathway>  (62) 
 Pathway_B
 
->  <Scaffold_Family>  (63) 
+>  <Scaffold_Family>  (62) 
 Oxindole-3-ylidene (LSm-AD Selectivity Core)
 
->  <Substituent_ID>  (63) 
+>  <Substituent_ID>  (62) 
 EV08_NHCH3
 
->  <Exit_Vector_Type>  (63) 
+>  <Exit_Vector_Type>  (62) 
 Secondary_Amine (-NHMe)
 
->  <SMILES>  (63) 
+>  <SMILES>  (62) 
 CNc1ccc(/C=C2\C(=O)Nc3ccccc32)cc1
 
->  <MW>  (63) 
+>  <MW>  (62) 
 250.3
 
->  <cLogP>  (63) 
+>  <cLogP>  (62) 
 3.22
 
->  <TPSA>  (63) 
+>  <TPSA>  (62) 
 41.13
 
->  <CNS_MPO_Score>  (63) 
+>  <CNS_MPO_Score>  (62) 
 4.559
 
->  <DeepChem_BBBP_Prob>  (63) 
-0.921
+>  <DeepChem_BBBP_Prob>  (62) 
+0.8436
 
 $$$$
 PB_OXI_099
@@ -5026,38 +4951,38 @@ PB_OXI_099
  18 12  2  0
   9  4  1  0
 M  END
->  <Warhead_ID>  (64) 
+>  <Warhead_ID>  (63) 
 PB_OXI_099
 
->  <Pathway>  (64) 
+>  <Pathway>  (63) 
 Pathway_B
 
->  <Scaffold_Family>  (64) 
+>  <Scaffold_Family>  (63) 
 Oxindole-3-ylidene (LSm-AD Selectivity Core)
 
->  <Substituent_ID>  (64) 
+>  <Substituent_ID>  (63) 
 EV09_ARYL_BR
 
->  <Exit_Vector_Type>  (64) 
+>  <Exit_Vector_Type>  (63) 
 Aryl_Bromide (Cross-Coupling Vector)
 
->  <SMILES>  (64) 
+>  <SMILES>  (63) 
 O=C1Nc2ccccc2/C1=C/c1ccc(Br)cc1
 
->  <MW>  (64) 
+>  <MW>  (63) 
 300.15
 
->  <cLogP>  (64) 
+>  <cLogP>  (63) 
 3.94
 
->  <TPSA>  (64) 
+>  <TPSA>  (63) 
 29.1
 
->  <CNS_MPO_Score>  (64) 
+>  <CNS_MPO_Score>  (63) 
 3.579
 
->  <DeepChem_BBBP_Prob>  (64) 
-0.698
+>  <DeepChem_BBBP_Prob>  (63) 
+0.898
 
 $$$$
 PB_OXI_101
@@ -5109,38 +5034,38 @@ PB_OXI_101
  21 12  2  0
   9  4  1  0
 M  END
->  <Warhead_ID>  (65) 
+>  <Warhead_ID>  (64) 
 PB_OXI_101
 
->  <Pathway>  (65) 
+>  <Pathway>  (64) 
 Pathway_B
 
->  <Scaffold_Family>  (65) 
+>  <Scaffold_Family>  (64) 
 Oxindole-3-ylidene (LSm-AD Selectivity Core)
 
->  <Substituent_ID>  (65) 
+>  <Substituent_ID>  (64) 
 EV11_OME_OH
 
->  <Exit_Vector_Type>  (65) 
+>  <Exit_Vector_Type>  (64) 
 Hydroxyethoxy (-OCH2CH2OH)
 
->  <SMILES>  (65) 
+>  <SMILES>  (64) 
 O=C1Nc2ccccc2/C1=C/c1ccc(OCCO)cc1
 
->  <MW>  (65) 
+>  <MW>  (64) 
 281.31
 
->  <cLogP>  (65) 
+>  <cLogP>  (64) 
 2.55
 
->  <TPSA>  (65) 
+>  <TPSA>  (64) 
 58.56
 
->  <CNS_MPO_Score>  (65) 
+>  <CNS_MPO_Score>  (64) 
 5.004
 
->  <DeepChem_BBBP_Prob>  (65) 
-0.961
+>  <DeepChem_BBBP_Prob>  (64) 
+0.8061
 
 $$$$
 PB_OXI_102
@@ -5195,38 +5120,38 @@ PB_OXI_102
   9  4  1  0
  20 16  1  0
 M  END
->  <Warhead_ID>  (66) 
+>  <Warhead_ID>  (65) 
 PB_OXI_102
 
->  <Pathway>  (66) 
+>  <Pathway>  (65) 
 Pathway_B
 
->  <Scaffold_Family>  (66) 
+>  <Scaffold_Family>  (65) 
 Oxindole-3-ylidene (LSm-AD Selectivity Core)
 
->  <Substituent_ID>  (66) 
+>  <Substituent_ID>  (65) 
 EV12_PRO_NH
 
->  <Exit_Vector_Type>  (66) 
+>  <Exit_Vector_Type>  (65) 
 Pyrrolidine_NH (Cyclic Amine Vector)
 
->  <SMILES>  (66) 
+>  <SMILES>  (65) 
 O=C1Nc2ccccc2/C1=C/c1ccc(C2CCNC2)cc1
 
->  <MW>  (66) 
+>  <MW>  (65) 
 290.37
 
->  <cLogP>  (66) 
+>  <cLogP>  (65) 
 3.26
 
->  <TPSA>  (66) 
+>  <TPSA>  (65) 
 41.13
 
->  <CNS_MPO_Score>  (66) 
+>  <CNS_MPO_Score>  (65) 
 4.519
 
->  <DeepChem_BBBP_Prob>  (66) 
-0.917
+>  <DeepChem_BBBP_Prob>  (65) 
+0.8677
 
 $$$$
 PB_IQN_107
@@ -5278,38 +5203,38 @@ PB_IQN_107
  19 10  1  0
  19 14  1  0
 M  END
->  <Warhead_ID>  (67) 
+>  <Warhead_ID>  (66) 
 PB_IQN_107
 
->  <Pathway>  (67) 
+>  <Pathway>  (66) 
 Pathway_B
 
->  <Scaffold_Family>  (67) 
+>  <Scaffold_Family>  (66) 
 Isoquinoline-1-carboxamide (Deep Cleft Binder)
 
->  <Substituent_ID>  (67) 
+>  <Substituent_ID>  (66) 
 EV02_CH2NH2
 
->  <Exit_Vector_Type>  (67) 
+>  <Exit_Vector_Type>  (66) 
 Benzylamine (-CH2NH2)
 
->  <SMILES>  (67) 
+>  <SMILES>  (66) 
 NCc1ccc(NC(=O)c2nccc3ccccc23)cc1
 
->  <MW>  (67) 
+>  <MW>  (66) 
 277.33
 
->  <cLogP>  (67) 
+>  <cLogP>  (66) 
 2.95
 
->  <TPSA>  (67) 
+>  <TPSA>  (66) 
 68.01
 
->  <CNS_MPO_Score>  (67) 
+>  <CNS_MPO_Score>  (66) 
 4.804
 
->  <DeepChem_BBBP_Prob>  (67) 
-0.946
+>  <DeepChem_BBBP_Prob>  (66) 
+0.6703
 
 $$$$
 PB_IQN_108
@@ -5359,38 +5284,38 @@ PB_IQN_108
  20 11  1  0
  20 15  1  0
 M  END
->  <Warhead_ID>  (68) 
+>  <Warhead_ID>  (67) 
 PB_IQN_108
 
->  <Pathway>  (68) 
+>  <Pathway>  (67) 
 Pathway_B
 
->  <Scaffold_Family>  (68) 
+>  <Scaffold_Family>  (67) 
 Isoquinoline-1-carboxamide (Deep Cleft Binder)
 
->  <Substituent_ID>  (68) 
+>  <Substituent_ID>  (67) 
 EV03_OH
 
->  <Exit_Vector_Type>  (68) 
+>  <Exit_Vector_Type>  (67) 
 Phenolic_Hydroxyl (-OH)
 
->  <SMILES>  (68) 
+>  <SMILES>  (67) 
 O=C(Nc1ccc(O)cc1)c1nccc2ccccc12
 
->  <MW>  (68) 
+>  <MW>  (67) 
 264.28
 
->  <cLogP>  (68) 
+>  <cLogP>  (67) 
 3.19
 
->  <TPSA>  (68) 
+>  <TPSA>  (67) 
 62.22
 
->  <CNS_MPO_Score>  (68) 
+>  <CNS_MPO_Score>  (67) 
 4.589
 
->  <DeepChem_BBBP_Prob>  (68) 
-0.925
+>  <DeepChem_BBBP_Prob>  (67) 
+0.6575
 
 $$$$
 PB_IQN_109
@@ -5442,38 +5367,38 @@ PB_IQN_109
  21 12  1  0
  21 16  1  0
 M  END
->  <Warhead_ID>  (69) 
+>  <Warhead_ID>  (68) 
 PB_IQN_109
 
->  <Pathway>  (69) 
+>  <Pathway>  (68) 
 Pathway_B
 
->  <Scaffold_Family>  (69) 
+>  <Scaffold_Family>  (68) 
 Isoquinoline-1-carboxamide (Deep Cleft Binder)
 
->  <Substituent_ID>  (69) 
+>  <Substituent_ID>  (68) 
 EV04_CH2OH
 
->  <Exit_Vector_Type>  (69) 
+>  <Exit_Vector_Type>  (68) 
 Hydroxymethyl (-CH2OH)
 
->  <SMILES>  (69) 
+>  <SMILES>  (68) 
 O=C(Nc1ccc(CO)cc1)c1nccc2ccccc12
 
->  <MW>  (69) 
+>  <MW>  (68) 
 278.31
 
->  <cLogP>  (69) 
+>  <cLogP>  (68) 
 2.98
 
->  <TPSA>  (69) 
+>  <TPSA>  (68) 
 62.22
 
->  <CNS_MPO_Score>  (69) 
+>  <CNS_MPO_Score>  (68) 
 4.789
 
->  <DeepChem_BBBP_Prob>  (69) 
-0.945
+>  <DeepChem_BBBP_Prob>  (68) 
+0.6636
 
 $$$$
 PB_IQN_110
@@ -5483,24 +5408,24 @@ PB_IQN_110
     6.9469    1.5142    0.9155 O   0  0  0  0  0  0  0  0  0  0  0  0
     6.2764    0.5384    0.6326 C   0  0  0  0  0  0  0  0  0  0  0  0
     6.8465   -0.6571    0.4013 O   0  0  0  0  0  0  0  0  0  0  0  0
-    4.7997    0.5086    0.5035 C   0  0  0  0  0  0  0  0  0  0  0  0
+    4.7997    0.5087    0.5035 C   0  0  0  0  0  0  0  0  0  0  0  0
     4.1034   -0.6582    0.1740 C   0  0  0  0  0  0  0  0  0  0  0  0
-    2.7070   -0.6398    0.0627 C   0  0  0  0  0  0  0  0  0  0  0  0
-    1.9933    0.5404    0.2786 C   0  0  0  0  0  0  0  0  0  0  0  0
-    0.5956    0.6400    0.1861 N   0  0  0  0  0  0  0  0  0  0  0  0
-   -0.3289   -0.3473   -0.1205 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -0.0641   -1.5149   -0.3706 O   0  0  0  0  0  0  0  0  0  0  0  0
-   -1.7533    0.1857   -0.1143 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -1.8047    1.5251    0.1935 N   0  0  0  0  0  0  0  0  0  0  0  0
+    2.7070   -0.6398    0.0626 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.9933    0.5404    0.2785 C   0  0  0  0  0  0  0  0  0  0  0  0
+    0.5956    0.6400    0.1860 N   0  0  0  0  0  0  0  0  0  0  0  0
+   -0.3289   -0.3473   -0.1206 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -0.0641   -1.5149   -0.3707 O   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.7533    0.1856   -0.1143 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.8046    1.5251    0.1935 N   0  0  0  0  0  0  0  0  0  0  0  0
    -3.0187    2.1000    0.2269 C   0  0  0  0  0  0  0  0  0  0  0  0
    -4.1930    1.4201   -0.0287 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -4.1406    0.0579   -0.3418 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -4.1406    0.0579   -0.3417 C   0  0  0  0  0  0  0  0  0  0  0  0
    -5.3320   -0.6404   -0.6031 C   0  0  0  0  0  0  0  0  0  0  0  0
    -5.3160   -1.9973   -0.9179 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -4.1070   -2.6746   -0.9756 C   0  0  0  0  0  0  0  0  0  0  0  0
-   -2.9140   -1.9943   -0.7184 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -4.1070   -2.6747   -0.9756 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -2.9140   -1.9944   -0.7183 C   0  0  0  0  0  0  0  0  0  0  0  0
    -2.8936   -0.6109   -0.3943 C   0  0  0  0  0  0  0  0  0  0  0  0
-    2.6952    1.7065    0.6084 C   0  0  0  0  0  0  0  0  0  0  0  0
+    2.6952    1.7065    0.6083 C   0  0  0  0  0  0  0  0  0  0  0  0
     4.0894    1.6932    0.7206 C   0  0  0  0  0  0  0  0  0  0  0  0
   1  2  2  0
   2  3  1  0
@@ -5527,38 +5452,38 @@ PB_IQN_110
  20 11  1  0
  20 15  1  0
 M  END
->  <Warhead_ID>  (70) 
+>  <Warhead_ID>  (69) 
 PB_IQN_110
 
->  <Pathway>  (70) 
+>  <Pathway>  (69) 
 Pathway_B
 
->  <Scaffold_Family>  (70) 
+>  <Scaffold_Family>  (69) 
 Isoquinoline-1-carboxamide (Deep Cleft Binder)
 
->  <Substituent_ID>  (70) 
+>  <Substituent_ID>  (69) 
 EV05_COOH
 
->  <Exit_Vector_Type>  (70) 
+>  <Exit_Vector_Type>  (69) 
 Carboxylic_Acid (-COOH)
 
->  <SMILES>  (70) 
+>  <SMILES>  (69) 
 O=C(O)c1ccc(NC(=O)c2nccc3ccccc23)cc1
 
->  <MW>  (70) 
+>  <MW>  (69) 
 292.29
 
->  <cLogP>  (70) 
+>  <cLogP>  (69) 
 3.19
 
->  <TPSA>  (70) 
+>  <TPSA>  (69) 
 79.29
 
->  <CNS_MPO_Score>  (70) 
+>  <CNS_MPO_Score>  (69) 
 4.589
 
->  <DeepChem_BBBP_Prob>  (70) 
-0.917
+>  <DeepChem_BBBP_Prob>  (69) 
+0.6766
 
 $$$$
 PB_IQN_113
@@ -5610,38 +5535,38 @@ PB_IQN_113
  19 10  1  0
  19 14  1  0
 M  END
->  <Warhead_ID>  (71) 
+>  <Warhead_ID>  (70) 
 PB_IQN_113
 
->  <Pathway>  (71) 
+>  <Pathway>  (70) 
 Pathway_B
 
->  <Scaffold_Family>  (71) 
+>  <Scaffold_Family>  (70) 
 Isoquinoline-1-carboxamide (Deep Cleft Binder)
 
->  <Substituent_ID>  (71) 
+>  <Substituent_ID>  (70) 
 EV08_NHCH3
 
->  <Exit_Vector_Type>  (71) 
+>  <Exit_Vector_Type>  (70) 
 Secondary_Amine (-NHMe)
 
->  <SMILES>  (71) 
+>  <SMILES>  (70) 
 CNc1ccc(NC(=O)c2nccc3ccccc23)cc1
 
->  <MW>  (71) 
+>  <MW>  (70) 
 277.33
 
->  <cLogP>  (71) 
+>  <cLogP>  (70) 
 3.53
 
->  <TPSA>  (71) 
+>  <TPSA>  (70) 
 54.02
 
->  <CNS_MPO_Score>  (71) 
+>  <CNS_MPO_Score>  (70) 
 4.249
 
->  <DeepChem_BBBP_Prob>  (71) 
-0.875
+>  <DeepChem_BBBP_Prob>  (70) 
+0.6897
 
 $$$$
 PB_IQN_114
@@ -5691,38 +5616,38 @@ PB_IQN_114
  20 11  1  0
  20 15  1  0
 M  END
->  <Warhead_ID>  (72) 
+>  <Warhead_ID>  (71) 
 PB_IQN_114
 
->  <Pathway>  (72) 
+>  <Pathway>  (71) 
 Pathway_B
 
->  <Scaffold_Family>  (72) 
+>  <Scaffold_Family>  (71) 
 Isoquinoline-1-carboxamide (Deep Cleft Binder)
 
->  <Substituent_ID>  (72) 
+>  <Substituent_ID>  (71) 
 EV09_ARYL_BR
 
->  <Exit_Vector_Type>  (72) 
+>  <Exit_Vector_Type>  (71) 
 Aryl_Bromide (Cross-Coupling Vector)
 
->  <SMILES>  (72) 
+>  <SMILES>  (71) 
 O=C(Nc1ccc(Br)cc1)c1nccc2ccccc12
 
->  <MW>  (72) 
+>  <MW>  (71) 
 327.18
 
->  <cLogP>  (72) 
+>  <cLogP>  (71) 
 4.25
 
->  <TPSA>  (72) 
+>  <TPSA>  (71) 
 41.99
 
->  <CNS_MPO_Score>  (72) 
+>  <CNS_MPO_Score>  (71) 
 3.939
 
->  <DeepChem_BBBP_Prob>  (72) 
-0.808
+>  <DeepChem_BBBP_Prob>  (71) 
+0.741
 
 $$$$
 PB_IQN_116
@@ -5778,38 +5703,38 @@ PB_IQN_116
  23 14  1  0
  23 18  1  0
 M  END
->  <Warhead_ID>  (73) 
+>  <Warhead_ID>  (72) 
 PB_IQN_116
 
->  <Pathway>  (73) 
+>  <Pathway>  (72) 
 Pathway_B
 
->  <Scaffold_Family>  (73) 
+>  <Scaffold_Family>  (72) 
 Isoquinoline-1-carboxamide (Deep Cleft Binder)
 
->  <Substituent_ID>  (73) 
+>  <Substituent_ID>  (72) 
 EV11_OME_OH
 
->  <Exit_Vector_Type>  (73) 
+>  <Exit_Vector_Type>  (72) 
 Hydroxyethoxy (-OCH2CH2OH)
 
->  <SMILES>  (73) 
+>  <SMILES>  (72) 
 O=C(Nc1ccc(OCCO)cc1)c1nccc2ccccc12
 
->  <MW>  (73) 
+>  <MW>  (72) 
 308.34
 
->  <cLogP>  (73) 
+>  <cLogP>  (72) 
 2.86
 
->  <TPSA>  (73) 
+>  <TPSA>  (72) 
 71.45
 
->  <CNS_MPO_Score>  (73) 
+>  <CNS_MPO_Score>  (72) 
 4.849
 
->  <DeepChem_BBBP_Prob>  (73) 
-0.95
+>  <DeepChem_BBBP_Prob>  (72) 
+0.6686
 
 $$$$
 PB_IQN_117
@@ -5868,37 +5793,37 @@ PB_IQN_117
  12  8  1  0
  24 19  1  0
 M  END
->  <Warhead_ID>  (74) 
+>  <Warhead_ID>  (73) 
 PB_IQN_117
 
->  <Pathway>  (74) 
+>  <Pathway>  (73) 
 Pathway_B
 
->  <Scaffold_Family>  (74) 
+>  <Scaffold_Family>  (73) 
 Isoquinoline-1-carboxamide (Deep Cleft Binder)
 
->  <Substituent_ID>  (74) 
+>  <Substituent_ID>  (73) 
 EV12_PRO_NH
 
->  <Exit_Vector_Type>  (74) 
+>  <Exit_Vector_Type>  (73) 
 Pyrrolidine_NH (Cyclic Amine Vector)
 
->  <SMILES>  (74) 
+>  <SMILES>  (73) 
 O=C(Nc1ccc(C2CCNC2)cc1)c1nccc2ccccc12
 
->  <MW>  (74) 
+>  <MW>  (73) 
 317.39
 
->  <cLogP>  (74) 
+>  <cLogP>  (73) 
 3.56
 
->  <TPSA>  (74) 
+>  <TPSA>  (73) 
 54.02
 
->  <CNS_MPO_Score>  (74) 
+>  <CNS_MPO_Score>  (73) 
 4.219
 
->  <DeepChem_BBBP_Prob>  (74) 
-0.871
+>  <DeepChem_BBBP_Prob>  (73) 
+0.7215
 
 $$$$

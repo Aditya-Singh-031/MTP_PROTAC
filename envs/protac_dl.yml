@@ -31,3 +31,8 @@ dependencies:
       - fair-esm
       - e3nn
       - biopython
+      - pytest
+      - lightgbm
+      - se3-transformer-pytorch
+      - metapredict
+      - localcider

@@ -2,4 +2,7 @@
 /00_benchmarks/zenodo_protacdb
 /models
 /.agents
+/tools
 *.pyc
+*.pkl.gz
+**/__pycache__/

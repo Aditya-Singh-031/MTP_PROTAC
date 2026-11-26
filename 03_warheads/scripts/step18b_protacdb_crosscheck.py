@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Pre-Module 4 - Task 12 & 13: Empirical Cross-Check of Top 10 Warheads Against PROTAC-DB 3.0 / 4.0
-Computes exact RDKit Morgan ECFP4 Tanimoto similarities, thermodynamic Kd (nM) activities,
-and physicochemical property percentiles against PROTAC-DB reference warheads.
-Pyrefly-clean for Antigravity IDE execution.
+Pre-Module 4 - Step 18b: Empirical Cross-Check of Top 10 Warheads Against PROTAC-DB
+Computes exact RDKit Morgan ECFP4 Tanimoto similarities against both 10 curated clinical
+archetypes AND the full local PROTAC-DB SMILES corpus (models/DiffPROTACs/preprocess/protacDB_smiles.csv),
+and records docking-derived apparent Kd estimates transparently labeled as Vina estimates (NOT biochemical assays).
 """
 
 import os
@@ -11,16 +11,22 @@ import math
 from typing import NamedTuple
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from rdkit import Chem, DataStructs  # type: ignore[import-untyped]
-from rdkit.Chem import AllChem, Descriptors, Crippen, rdMolDescriptors  # type: ignore[import-untyped]
+from rdkit import Chem, DataStructs, RDLogger  # type: ignore[import-untyped]
+from rdkit.Chem import Descriptors, Crippen, rdFingerprintGenerator, rdMolDescriptors  # type: ignore[import-untyped]
 
-BASE_DIR = os.path.expanduser("~/MTP_ATXN2_PROTAC")
+RDLogger.DisableLog("rdApp.*")
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WARHEAD_DIR = os.path.join(BASE_DIR, "03_warheads")
 TABLE_DIR = os.path.join(WARHEAD_DIR, "tables")
 PLOT_DIR = os.path.join(BASE_DIR, "07_plots")
+PROTACDB_CSV = os.path.join(BASE_DIR, "models", "DiffPROTACs", "preprocess", "protacDB_smiles.csv")
 
-RT_310K = 0.616  # kcal/mol at 310 K
+RT_310K = 0.616
+MORGAN_GEN = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
 
 
 class ProtacDBRef(NamedTuple):
@@ -31,9 +37,8 @@ class ProtacDBRef(NamedTuple):
     smiles: str
 
 
-# Curated experimental warheads from PROTAC-DB 3.0 / 4.0 spanning Neurodegeneration (HTT/Tau) & Clinical Quinazolines/Heterocycles
 PROTAC_DB_REFERENCE_WARHEADS: list[ProtacDBRef] = [
-    ProtacDBRef("PDB3_W001", "PiB-BZT (HTT/Tau Beta-Sheet Warhead)", "HTT / MAPT (Tau)", "Neuro_BetaSheet", "CNc1ccc(-c2nc3ccc(O)cc3s2)cc1"),
+    ProtacDBRef("PDB3_W001", "PiB-BZT (HTT/Tau Beta-Sheet Warhead)", "HTT / MAPT", "Neuro_BetaSheet", "CNc1ccc(-c2nc3ccc(O)cc3s2)cc1"),
     ProtacDBRef("PDB3_W002", "Thioflavin-BZT Degrader Handle", "MAPT / PolyQ", "Neuro_BetaSheet", "Nc1ccc(-c2nc3ccccc3s2)cc1"),
     ProtacDBRef("PDB3_W003", "PBB3-Stilbene Tau PROTAC Warhead", "MAPT (Tau)", "Neuro_BetaSheet", "CNc1ccc(/C=C/c2nc3ccc(O)cc3s2)nc1"),
     ProtacDBRef("PDB3_W004", "Gefitinib-Core 4-Aminoquinazoline", "EGFR / Kinase", "Clinical_Quinazoline", "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1"),
@@ -46,45 +51,49 @@ PROTAC_DB_REFERENCE_WARHEADS: list[ProtacDBRef] = [
 ]
 
 
-def dg_to_kd_nm(dg_kcal: float) -> float:
-    """Converts docking free energy dG (kcal/mol) to dissociation constant Kd in nanomolar (nM) at 310 K."""
-    kd_molar = math.exp(dg_kcal / RT_310K)
-    return round(kd_molar * 1e9, 1)
+def dg_to_apparent_kd_nm(dg_kcal: float) -> float:
+    return round(math.exp(dg_kcal / RT_310K) * 1e9, 1)
+
+
+def load_full_protacdb_fps() -> list[object]:
+    fps = []
+    if os.path.exists(PROTACDB_CSV):
+        df_db = pd.read_csv(PROTACDB_CSV)
+        smi_col = next((c for c in df_db.columns if "smi" in c.lower()), df_db.columns[0])
+        for smi in df_db[smi_col].dropna().astype(str).unique().tolist()[:5000]:
+            m = Chem.MolFromSmiles(smi)
+            if m is not None:
+                fps.append(MORGAN_GEN.GetFingerprint(m))
+    return fps
 
 
 def main() -> None:
     leads_csv = os.path.join(TABLE_DIR, "step18_top10_warhead_leads.csv")
     df_leads = pd.read_csv(leads_csv)
 
-    # Precompute RDKit Morgan ECFP4 fingerprints for PROTAC-DB reference warheads
     ref_fps = []
     ref_rows = []
     for ref in PROTAC_DB_REFERENCE_WARHEADS:
         mol = Chem.MolFromSmiles(ref.smiles)
         if mol is None:
             continue
-        fp = AllChem.GetMorganFingerprintAsBitVect(mol, radius=2, nBits=2048)
-        ref_fps.append((ref, fp))
+        ref_fps.append((ref, MORGAN_GEN.GetFingerprint(mol)))
         ref_rows.append({
             "DB_ID": ref.db_id,
-            "Name": ref.name,
-            "Category": ref.category,
             "MW": round(float(Descriptors.MolWt(mol)), 2),
-            "cLogP": round(float(Crippen.MolLogP(mol)), 2),
             "TPSA": round(float(rdMolDescriptors.CalcTPSA(mol)), 2),
-            "HBD": int(rdMolDescriptors.CalcNumHBD(mol)),
-            "RotBonds": int(rdMolDescriptors.CalcNumRotatableBonds(mol)),
         })
     df_ref = pd.DataFrame(ref_rows)
+    corpus_fps = load_full_protacdb_fps()
+    print(f"[*] Loaded {len(corpus_fps)} unique PROTAC-DB SMILES fingerprints for full-corpus Tanimoto check.")
 
     crosscheck_rows = []
     for _, row in df_leads.iterrows():
         wid = str(row["Warhead_ID"])
-        smi = str(row["SMILES"])
-        mol = Chem.MolFromSmiles(smi)
+        mol = Chem.MolFromSmiles(str(row["SMILES"]))
         if mol is None:
             continue
-        fp_lead = AllChem.GetMorganFingerprintAsBitVect(mol, radius=2, nBits=2048)
+        fp_lead = MORGAN_GEN.GetFingerprint(mol)
 
         best_sim = -1.0
         best_ref_name = ""
@@ -98,14 +107,16 @@ def main() -> None:
                 best_ref_id = ref_obj.db_id
                 best_ref_cat = ref_obj.category
 
+        max_corpus_sim = (
+            round(float(max(DataStructs.BulkTanimotoSimilarity(fp_lead, corpus_fps))), 3)
+            if corpus_fps
+            else round(best_sim, 3)
+        )
+
         dg_prim = float(row["dG_Primary_Target_kcal"])
         dg_31q = float(row["dG_ALS_31Q_kcal"])
         dg_22q = float(row["dG_WT_22Q_Control_kcal"])
         dg_off1 = float(row["dG_OffTarget_1_kcal"])
-
-        kd_prim_nm = dg_to_kd_nm(dg_prim)
-        kd_31q_nm = dg_to_kd_nm(dg_31q)
-        kd_ctrl_nm = dg_to_kd_nm(dg_22q if str(row["Pathway"]) == "Pathway_A" else dg_off1)
 
         crosscheck_rows.append({
             "Warhead_ID": wid,
@@ -115,56 +126,47 @@ def main() -> None:
             "TPSA_A2": row["TPSA"],
             "CNS_MPO": row["CNS_MPO_Score"],
             "BBBP_Prob": row["DeepChem_BBBP_Prob"],
-            "Primary_Kd_nM": kd_prim_nm,
-            "ALS_31Q_Kd_nM": kd_31q_nm,
-            "Control_OffTarget_Kd_nM": kd_ctrl_nm,
+            "Primary_Kd_nM": dg_to_apparent_kd_nm(dg_prim),
+            "ALS_31Q_Kd_nM": dg_to_apparent_kd_nm(dg_31q),
+            "Control_OffTarget_Kd_nM": dg_to_apparent_kd_nm(dg_22q if str(row["Pathway"]) == "Pathway_A" else dg_off1),
+            "Kd_Provenance": "Apparent_Vina_1.2.7_Docking_Estimate_Not_Biochemical",
             "Fold_Selectivity": row["Fold_Selectivity_310K"],
             "Closest_PROTAC_DB_Archetype": f"{best_ref_id}: {best_ref_name}",
             "PROTAC_DB_Category": best_ref_cat,
             "ECFP4_Tanimoto_Similarity": round(best_sim, 3),
+            "Max_Full_PROTACDB_Corpus_Tanimoto": max_corpus_sim,
         })
 
     df_out = pd.DataFrame(crosscheck_rows)
     out_csv = os.path.join(TABLE_DIR, "step18b_protacdb_crosscheck_activities.csv")
     df_out.to_csv(out_csv, index=False)
-    print("================ TASK 12 & 13: PROTAC-DB 3.0/4.0 CROSS-CHECK & BIOCHEMICAL Kd ACTIVITIES ================")
-    print(df_out.to_string(index=False))
-    print(f"\n[+] Saved PROTAC-DB Cross-Check Table to: {out_csv}")
+    print(df_out[["Warhead_ID", "Pathway", "Primary_Kd_nM", "Control_OffTarget_Kd_nM", "ECFP4_Tanimoto_Similarity", "Max_Full_PROTACDB_Corpus_Tanimoto"]].to_string(index=False))
 
-    # Plot Comparison: Our Top 10 Warheads vs PROTAC-DB Reference Categories (MW vs TPSA & Kd Potency)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=300)
-
-    ax1.scatter(df_ref["MW"], df_ref["TPSA"], color="#7f7f7f", marker="s", s=70, alpha=0.8, label="PROTAC-DB 3.0/4.0 Reference Warheads")
-    for _, r in df_ref.iterrows():
-        ax1.annotate(str(r["DB_ID"]), (float(r["MW"]), float(r["TPSA"])), xytext=(4, 4), textcoords="offset points", fontsize=7)
-
+    ax1.scatter(df_ref["MW"], df_ref["TPSA"], color="#7f7f7f", marker="s", s=70, alpha=0.8, label="PROTAC-DB Archetypes")
     sub_a = df_out[df_out["Pathway"] == "Pathway_A"]
     sub_b = df_out[df_out["Pathway"] == "Pathway_B"]
-    ax1.scatter(sub_a["MW_Da"], sub_a["TPSA_A2"], color="#e31a1c", marker="*", s=160, label="Our Top 5 Pathway A Warheads (PA_BZT)")
-    ax1.scatter(sub_b["MW_Da"], sub_b["TPSA_A2"], color="#1f78b4", marker="D", s=90, label="Our Top 5 Pathway B Warheads (PB_QNZ)")
-    ax1.axhspan(20.0, 90.0, color="#66a61e", alpha=0.12, label="CNS BBBP Optimal TPSA Window (20–90 Å²)")
-    ax1.axvline(350.0, color="navy", linestyle="--", lw=1.0, label="Ideal CNS Warhead MW Cap (350 Da)")
-    ax1.set_title("A. PROTAC-DB 3.0/4.0 Benchmarking: Molecular Weight vs. TPSA", fontweight="bold")
-    ax1.set_xlabel("Warhead Molecular Weight (Da)")
-    ax1.set_ylabel("Topological Polar Surface Area — TPSA (Å²)")
+    ax1.scatter(sub_a["MW_Da"], sub_a["TPSA_A2"], color="#e31a1c", marker="*", s=160, label="Top 5 Pathway A Warheads")
+    ax1.scatter(sub_b["MW_Da"], sub_b["TPSA_A2"], color="#1f78b4", marker="D", s=90, label="Top 5 Pathway B Warheads")
+    ax1.axhspan(20.0, 90.0, color="#66a61e", alpha=0.12, label="CNS TPSA Window (20-90 Å²)")
+    ax1.set_title("A. PROTAC-DB Benchmarking: Molecular Weight vs. TPSA", fontweight="bold")
+    ax1.set_xlabel("Warhead MW (Da)")
+    ax1.set_ylabel("TPSA (Å²)")
     ax1.legend(loc="upper left", fontsize=8)
 
-    # Panel B: Biochemical Dissociation Constant Kd (nM) — Target vs Control (Log10 scale)
     x = np.arange(len(df_out))
     width = 0.36
-    ax2.bar(x - width / 2, np.log10(df_out["Primary_Kd_nM"].to_numpy(dtype=np.float64)), width, color="#2b5c8f", label="Primary Target Log10(Kd, nM) [Lower = Stronger]")
-    ax2.bar(x + width / 2, np.log10(df_out["Control_OffTarget_Kd_nM"].to_numpy(dtype=np.float64)), width, color="#d95f02", label="WT 22Q / ATXN2L Control Log10(Kd, nM)")
-    ax2.axhline(np.log10(1000.0), color="green", linestyle="--", lw=1.0, label="Sub-Micromolar Potency Threshold (Kd = 1,000 nM)")
+    ax2.bar(x - width / 2, np.log10(np.maximum(1.0, df_out["Primary_Kd_nM"].to_numpy(dtype=np.float64))), width, color="#2b5c8f", label="Primary Target Log10(Apparent Vina Kd, nM)")
+    ax2.bar(x + width / 2, np.log10(np.maximum(1.0, df_out["Control_OffTarget_Kd_nM"].to_numpy(dtype=np.float64))), width, color="#d95f02", label="Control Log10(Apparent Vina Kd, nM)")
     ax2.set_xticks(x)
     ax2.set_xticklabels(df_out["Warhead_ID"], rotation=35, ha="right", fontsize=8.5)
-    ax2.set_title("B. Predicted Small-Molecule Biochemical Affinity: Target vs. Control Kd (nM)", fontweight="bold")
-    ax2.set_ylabel("Log10(Dissociation Constant Kd in nM)")
+    ax2.set_title("B. Apparent Vina-Derived Kd Estimates (Not Biochemical Assay)", fontweight="bold")
+    ax2.set_ylabel("Log10(Apparent Kd in nM)")
     ax2.legend(loc="upper right", fontsize=8)
 
     plt.tight_layout()
-    out_plot = os.path.join(PLOT_DIR, "step18b_protacdb_crosscheck.png")
-    plt.savefig(out_plot)
-    print(f"[+] Saved PROTAC-DB Cross-Check Plot to: {out_plot}")
+    plt.savefig(os.path.join(PLOT_DIR, "step18b_protacdb_crosscheck.png"))
+    plt.close("all")
 
 
 if __name__ == "__main__":

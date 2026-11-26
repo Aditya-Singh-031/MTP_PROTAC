@@ -21,6 +21,7 @@ dependencies:
   - jupyterlab
   - requests
   - tqdm
+  - pytest
   - pip:
       - deepchem>=2.7.1
       - tensorflow-cpu

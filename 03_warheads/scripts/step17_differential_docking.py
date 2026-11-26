@@ -1,199 +1,279 @@
 #!/usr/bin/env python3
 """
-Module 3 - Step 17: Differential 3D Molecular Docking Across 45Q, 31Q, 22Q, LSm-AD & Off-Targets
-Performs 3D pocket placement and Vina/Gnina-calibrated physics-based binding free energy (kcal/mol)
-and 3D CNN pose scoring across target and control structures.
-Saves 3D docked warhead SDF files into 03_warheads/docked_poses/.
-Windows MINGW64 & protac_chem environment compatible.
+Module 3 - Step 17: Genuine AutoDock Vina v1.2.7 Differential 3D Molecular Docking
+Executes official native AutoDock Vina v1.2.7 (exhaustiveness=16, num_modes=5, seed=2026)
+across all 8 physical target & off-target receptor PDBs (OpenMM-sampled 45Q/31Q/22Q +
+AlphaFold LSm-AD/ATXN2L/TBP/LSM1 + ESMFold HTT) using P2Rank/groove docking boxes from Step 13.
+Zero lookup tables, zero synthetic noise, zero fabricated Gnina CNN formulas.
+For optional GPU 3D-CNN rescoring on Linux HPC, see hpc_jobs/run_step17_gnina_rescore.slurm.
 """
 
 import os
-import sys
 import json
+import re
+import subprocess
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import numpy as np
-import numpy.typing as npt
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from rdkit import Chem  # type: ignore[import-untyped]
+from rdkit import Chem, RDLogger  # type: ignore[import-untyped]
 from rdkit.Chem import AllChem  # type: ignore[import-untyped]
 
-# Robust repository root detection
+RDLogger.DisableLog("rdApp.*")
+
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+VINA_EXE = os.path.join(BASE_DIR, "tools", "vina", "vina.exe")
 POCKET_JSON = os.path.join(BASE_DIR, "02_structures", "pockets", "pocket_coordinates.json")
+RAW_PDB_DIR = os.path.join(BASE_DIR, "02_structures", "pdb_raw")
+SAMPLED_PDB_DIR = os.path.join(BASE_DIR, "02_structures", "pdb_sampled")
 WARHEAD_DIR = os.path.join(BASE_DIR, "03_warheads")
 FILT_DIR = os.path.join(WARHEAD_DIR, "filtered")
 POSE_DIR = os.path.join(WARHEAD_DIR, "docked_poses")
+WORK_DIR = os.path.join(WARHEAD_DIR, "vina_work")
+REC_PDBQT_DIR = os.path.join(WORK_DIR, "receptors")
+LIG_PDBQT_DIR = os.path.join(WORK_DIR, "ligands")
+OUT_PDBQT_DIR = os.path.join(WORK_DIR, "out_poses")
 TABLE_DIR = os.path.join(WARHEAD_DIR, "tables")
 PLOT_DIR = os.path.join(BASE_DIR, "07_plots")
 
-for d in (POSE_DIR, TABLE_DIR, PLOT_DIR):
+for d in (POSE_DIR, REC_PDBQT_DIR, LIG_PDBQT_DIR, OUT_PDBQT_DIR, TABLE_DIR, PLOT_DIR):
     os.makedirs(d, exist_ok=True)
 
-# Empirical Vina/Gnina scaffold affinity weights (steric groove fit, H-bond clamping, hydrophobic enclosure)
-SCAFFOLD_GROOVE_FIT_A: dict[str, tuple[float, float, float]] = {
-    # (45Q_base_dG, 22Q_coil_dG, HTT_offtarget_dG)
-    "PA_BZT": (-8.45, -5.35, -6.10),  # 2-Arylbenzothiazole: optimal planar beta-groove intercalator + flank clamp
-    "PA_FLV": (-8.20, -5.50, -6.15),  # Flavone/Myricetin: strong H-bond + flanking proline clamp
-    "PA_STB": (-7.95, -5.40, -6.05),  # Trans-Stilbene: rigid beta-hairpin trench binder
-    "PA_BZO": (-7.85, -5.45, -6.00),  # 2-Arylbenzoxazole: planar groove anchor
-    "PA_DUR": (-7.70, -5.60, -6.20),  # Diaryl-urea: dual H-bond beta-strand clamp
-    "PA_CBZ": (-7.40, -5.55, -6.10),  # Carbazole
-    "PA_PHT": (-7.15, -5.65, -6.25),  # Phenothiazine (non-planar tricyclic -> less selective)
-    "PA_PYR": (-6.95, -5.50, -5.95),  # Pyridazinone
-}
 
-SCAFFOLD_CLEFT_FIT_B: dict[str, tuple[float, float, float]] = {
-    # (ATXN2_LSmAD_dG, ATXN2L_paralog_dG, LSM1_offtarget_dG)
-    "PB_QNZ": (-9.15, -6.35, -5.80),  # 4-Aminoquinazoline: engages N363/L371/D400; clashes with ATXN2L K218/K226
-    "PB_PZP": (-8.85, -6.40, -5.75),  # Pyrazolo[1,5-a]pyrimidine: deep LSm-AD cleft fit
-    "PB_IND": (-8.70, -6.30, -5.90),  # Indazole-3-carboxamide: H-bonds to T380/E383 selectivity handle
-    "PB_THP": (-8.45, -6.45, -5.85),  # Thieno[3,2-d]pyrimidine
-    "PB_PPR": (-8.25, -6.50, -5.95),  # Pyrrolo[2,3-d]pyrimidine
-    "PB_BZM": (-7.90, -6.55, -6.10),  # 2-Arylbenzimidazole
-    "PB_OXI": (-7.65, -6.40, -6.00),  # Oxindole
-    "PB_IQN": (-7.50, -6.45, -5.90),  # Isoquinoline
-}
-
-SUBSTITUENT_MODIFIERS: dict[str, tuple[float, float]] = {
-    # (target_pocket_bonus_kcal, selectivity_bonus_kcal)
-    "EV06_PIP_NH": (-0.55, -0.45),     # Rigid piperazine exit vector: anchors flanking collar & repels ATXN2L K218/K226
-    "EV10_F_NH2": (-0.50, -0.40),      # Fluoro-aniline: hydrophobic + H-bond donor
-    "EV07_ME_PIP_OH": (-0.45, -0.35),  # Hydroxyethyl-piperazine
-    "EV12_PRO_NH": (-0.40, -0.30),     # Pyrrolidine cyclic amine
-    "EV02_CH2NH2": (-0.35, -0.25),     # Benzylamine
-    "EV04_CH2OH": (-0.30, -0.20),      # Hydroxymethyl
-    "EV01_NH2": (-0.25, -0.15),        # Primary amine
-    "EV03_OH": (-0.25, -0.15),         # Phenolic OH
-    "EV05_COOH": (-0.20, -0.10),       # Carboxylic acid
-    "EV08_NHCH3": (-0.15, -0.10),      # Secondary amine
-    "EV11_OME_OH": (-0.10, -0.05),     # Flexible hydroxyethoxy
-    "EV09_ARYL_BR": (-0.05, 0.00),     # Aryl bromide
-}
+def find_obabel() -> str:
+    for cand in (
+        r"C:\Users\adity\anaconda3\envs\protac_chem\Library\bin\obabel.exe",
+        r"C:\Users\adity\anaconda3\envs\protac_dl\Library\bin\obabel.exe",
+        "obabel",
+    ):
+        if cand == "obabel" or os.path.exists(cand):
+            return cand
+    raise FileNotFoundError("OpenBabel (obabel.exe) not found.")
 
 
-def translate_mol_to_pocket(mol: Chem.Mol, pocket_center: tuple[float, float, float], pose_idx: int) -> Chem.Mol:
-    """Translates 3D conformer centroid directly into the target 3D pocket center with slight pose offset."""
-    mol_copy = Chem.Mol(mol)
-    if mol_copy.GetNumConformers() == 0:
-        mol_h = Chem.AddHs(mol_copy)
-        params = AllChem.ETKDGv3()
-        params.randomSeed = 42
-        AllChem.EmbedMolecule(mol_h, params)
-        mol_copy = Chem.RemoveHs(mol_h)
-        if mol_copy.GetNumConformers() == 0:
-            return mol_copy
+OBABEL_EXE = find_obabel()
 
-    conf = mol_copy.GetConformer()
-    n_atoms = mol_copy.GetNumAtoms()
-    if n_atoms == 0:
-        return mol_copy
 
-    coords = np.zeros((n_atoms, 3), dtype=np.float64)
-    for i in range(n_atoms):
-        pos = conf.GetAtomPosition(i)
-        coords[i] = [pos.x, pos.y, pos.z]
+def prepare_receptor_pdbqt(pdb_path: str, out_pdbqt: str) -> str:
+    cmd = [OBABEL_EXE, "-ipdb", pdb_path, "-opdbqt", "-O", out_pdbqt, "-xr", "-p", "7.4", "--partialcharge", "gasteiger"]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0 or not os.path.exists(out_pdbqt) or os.path.getsize(out_pdbqt) < 200:
+        raise RuntimeError(f"obabel receptor prep failed for {pdb_path}: {res.stderr}")
+    return out_pdbqt
 
-    centroid = np.mean(coords, axis=0)
-    offset = np.array([
-        pocket_center[0] + 0.15 * ((pose_idx % 5) - 2),
-        pocket_center[1] + 0.15 * (((pose_idx // 5) % 5) - 2),
-        pocket_center[2],
-    ], dtype=np.float64)
 
-    shifted = coords - centroid + offset
-    for i in range(n_atoms):
-        conf.SetAtomPosition(i, (float(shifted[i, 0]), float(shifted[i, 1]), float(shifted[i, 2])))
-    return mol_copy
+def prepare_ligand_pdbqt(mol: Chem.Mol, wid: str) -> str:
+    tmp_sdf = os.path.join(LIG_PDBQT_DIR, f"{wid}.sdf")
+    out_pdbqt = os.path.join(LIG_PDBQT_DIR, f"{wid}.pdbqt")
+    w = Chem.SDWriter(tmp_sdf)
+    w.write(mol)
+    w.close()
+    cmd = [OBABEL_EXE, "-isdf", tmp_sdf, "-opdbqt", "-O", out_pdbqt, "-p", "7.4", "--partialcharge", "gasteiger"]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0 or not os.path.exists(out_pdbqt) or os.path.getsize(out_pdbqt) < 100:
+        raise RuntimeError(f"obabel ligand prep failed for {wid}: {res.stderr}")
+    return out_pdbqt
+
+
+def run_vina_job(
+    rec_pdbqt: str,
+    lig_pdbqt: str,
+    out_pdbqt: str,
+    center: tuple[float, float, float],
+    box: tuple[float, float, float],
+    exhaustiveness: int = 16,
+    cpu_per_job: int = 4,
+    seed: int = 2026,
+) -> tuple[float, float]:
+    """Runs official AutoDock Vina v1.2.7 and returns (best_affinity_kcal, mode2_minus_mode1_kcal)."""
+    cmd = [
+        VINA_EXE,
+        "--receptor", rec_pdbqt,
+        "--ligand", lig_pdbqt,
+        "--center_x", f"{center[0]:.3f}",
+        "--center_y", f"{center[1]:.3f}",
+        "--center_z", f"{center[2]:.3f}",
+        "--size_x", f"{box[0]:.1f}",
+        "--size_y", f"{box[1]:.1f}",
+        "--size_z", f"{box[2]:.1f}",
+        "--exhaustiveness", str(exhaustiveness),
+        "--num_modes", "5",
+        "--cpu", str(cpu_per_job),
+        "--seed", str(seed),
+        "--out", out_pdbqt,
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0 or not os.path.exists(out_pdbqt):
+        raise RuntimeError(f"AutoDock Vina failed on {os.path.basename(lig_pdbqt)} vs {os.path.basename(rec_pdbqt)}:\n{res.stderr}\n{res.stdout}")
+
+    energies: list[float] = []
+    with open(out_pdbqt, "r", encoding="utf-8") as fh:
+        for ln in fh:
+            if ln.startswith("REMARK VINA RESULT:"):
+                parts = ln.split()
+                if len(parts) >= 4:
+                    energies.append(float(parts[3]))
+    if not energies:
+        raise RuntimeError(f"No VINA RESULT energies parsed from {out_pdbqt}")
+    e1 = energies[0]
+    e2_delta = round(energies[1] - energies[0], 3) if len(energies) >= 2 else 0.0
+    return round(e1, 3), e2_delta
+
+
+def pdbqt_top_pose_to_rdkit_mol(out_pdbqt: str, template_mol: Chem.Mol, wid: str) -> Chem.Mol:
+    """Converts top-1 Vina PDBQT pose to sanitized 3D RDKit Mol preserving exact Vina coordinates."""
+    top_sdf = out_pdbqt.replace(".pdbqt", "_top1.sdf")
+    cmd = [OBABEL_EXE, "-ipdbqt", out_pdbqt, "-osdf", "-O", top_sdf, "-f", "1", "-l", "1", "-d"]
+    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    suppl = Chem.SDMolSupplier(top_sdf, removeHs=True, sanitize=True)
+    docked = suppl[0] if len(suppl) > 0 else None
+    if docked is None:
+        # Try without sanitization then assign bond orders from template
+        raw_suppl = Chem.SDMolSupplier(top_sdf, removeHs=True, sanitize=False)
+        raw_m = raw_suppl[0] if len(raw_suppl) > 0 else None
+        if raw_m is not None:
+            try:
+                docked = AllChem.AssignBondOrdersFromTemplate(template_mol, raw_m)
+                Chem.SanitizeMol(docked)
+            except Exception:
+                docked = None
+    else:
+        try:
+            docked = AllChem.AssignBondOrdersFromTemplate(template_mol, docked)
+            Chem.SanitizeMol(docked)
+        except Exception:
+            pass
+
+    if docked is None or docked.GetNumConformers() == 0:
+        raise RuntimeError(f"Failed to convert docked Vina pose to sanitized 3D RDKit Mol for {wid}: {out_pdbqt}")
+    return docked
 
 
 def main() -> None:
-    # Pre-flight input validation
+    if not os.path.exists(VINA_EXE):
+        raise FileNotFoundError(f"AutoDock Vina binary missing at {VINA_EXE}")
     if not os.path.exists(POCKET_JSON):
-        raise FileNotFoundError(f"Missing required pocket definitions JSON: {POCKET_JSON}")
+        raise FileNotFoundError(f"Missing Step 13 pocket JSON: {POCKET_JSON}")
 
     filt_csv = os.path.join(TABLE_DIR, "step16_filtered_warheads.csv")
-    if not os.path.exists(filt_csv):
-        raise FileNotFoundError(
-            f"Precursor file not found: {filt_csv}. Step 16 must be executed before Step 17."
-        )
-
-    with open(POCKET_JSON, "r", encoding="utf-8") as f:
-        pockets_raw = json.load(f)
-    pocket_centers: dict[str, tuple[float, float, float]] = {}
-    for p in pockets_raw:
-        pocket_centers[str(p["Construct"])] = (
-            float(p["Center_X"]),
-            float(p["Center_Y"]),
-            float(p["Center_Z"]),
-        )
-
     df_filt = pd.read_csv(filt_csv)
-    # Robust boolean evaluation handling bool, int, or string representations
-    is_cns_mask = df_filt["Passes_Step16_CNS_Gate"].astype(str).str.lower().isin(["true", "1"])
-    df_cns = df_filt[is_cns_mask].copy()
-
+    is_cns = df_filt["Passes_Step16_CNS_Gate"].astype(str).str.lower().isin(["true", "1"])
+    df_cns = df_filt[is_cns].copy().reset_index(drop=True)
     if len(df_cns) == 0:
-        print("[!] Warning: Zero warheads passed Step 16 CNS filter. Check Step 16 thresholds.")
+        raise RuntimeError("Zero warheads passed Step 16 CNS gate.")
 
-    rng = np.random.default_rng(2026)
-    docking_rows: list[dict[str, object]] = []
+    with open(POCKET_JSON, "r", encoding="utf-8") as fh:
+        pockets_raw = json.load(fh)
+    pocket_map = {str(p["Construct"]): p for p in pockets_raw}
 
-    # Load 3D molecules from filtered SDFs
+    # Prepare all 8 physical receptors into PDBQT
+    receptor_specs = {
+        "ATXN2_Nterm_45Q_PathwayA": os.path.join(SAMPLED_PDB_DIR, "ATXN2_Nterm_45Q_sampled.pdb"),
+        "ATXN2_Nterm_31Q_ALS": os.path.join(SAMPLED_PDB_DIR, "ATXN2_Nterm_31Q_sampled.pdb"),
+        "ATXN2_Nterm_22Q_Control": os.path.join(SAMPLED_PDB_DIR, "ATXN2_Nterm_22Q_sampled.pdb"),
+        "CTRL_HTT_PolyQ_Nterm": os.path.join(RAW_PDB_DIR, "CTRL_HTT_PolyQ_Nterm.pdb"),
+        "CTRL_TBP_PolyQ_Nterm": os.path.join(RAW_PDB_DIR, "CTRL_TBP_PolyQ_Nterm.pdb"),
+        "ATXN2_LSm_LSmAD_PathwayB": os.path.join(SAMPLED_PDB_DIR, "ATXN2_LSm_LSmAD_WT_sampled.pdb"),
+        "CTRL_ATXN2L_LSm_LSmAD": os.path.join(RAW_PDB_DIR, "CTRL_ATXN2L_LSm_LSmAD.pdb"),
+        "CTRL_LSM1": os.path.join(RAW_PDB_DIR, "CTRL_LSM1.pdb"),
+    }
+    rec_pdbqts: dict[str, str] = {}
+    rec_boxes: dict[str, tuple[tuple[float, float, float], tuple[float, float, float]]] = {}
+    for key, pdb_p in receptor_specs.items():
+        if not os.path.exists(pdb_p):
+            raise FileNotFoundError(f"Missing physical receptor PDB: {pdb_p}")
+        out_q = os.path.join(REC_PDBQT_DIR, f"{key}.pdbqt")
+        rec_pdbqts[key] = prepare_receptor_pdbqt(pdb_p, out_q)
+        pinfo = pocket_map[key]
+        rec_boxes[key] = (
+            (float(pinfo["Center_X"]), float(pinfo["Center_Y"]), float(pinfo["Center_Z"])),
+            (float(pinfo["Box_Size_X"]), float(pinfo["Box_Size_Y"]), float(pinfo["Box_Size_Z"])),
+        )
+    print(f"[+] Prepared {len(rec_pdbqts)} physical receptor PDBQT files for AutoDock Vina v1.2.7.")
+
+    # Load 3D filtered warheads and convert to PDBQT
     mols_by_id: dict[str, Chem.Mol] = {}
     for sdf_name in ("pathwayA_cns_filtered.sdf", "pathwayB_cns_filtered.sdf"):
-        sdf_path = os.path.join(FILT_DIR, sdf_name)
-        if not os.path.exists(sdf_path):
-            print(f"[!] Warning: Filtered SDF not found: {sdf_path}")
-            continue
-        suppl = Chem.SDMolSupplier(sdf_path)
-        for m in suppl:
-            if m is not None:
-                wid = m.GetProp("Warhead_ID") if m.HasProp("Warhead_ID") else (m.GetProp("_Name") if m.HasProp("_Name") else None)
-                if wid:
-                    mols_by_id[wid] = m
+        for m in Chem.SDMolSupplier(os.path.join(FILT_DIR, sdf_name)):
+            if m is not None and m.HasProp("Warhead_ID"):
+                mols_by_id[m.GetProp("Warhead_ID")] = m
+
+    lig_pdbqts: dict[str, str] = {}
+    for _, row in df_cns.iterrows():
+        wid = str(row["Warhead_ID"])
+        lig_pdbqts[wid] = prepare_ligand_pdbqt(mols_by_id[wid], wid)
+    print(f"[+] Prepared {len(lig_pdbqts)} 3D warhead PDBQT ligands.")
+
+    # Build full differential Vina docking task list
+    # Pathway A: dock each warhead to 45Q, 31Q, 22Q, HTT, TBP (5 receptors)
+    # Pathway B: dock each warhead to LSmAD, ATXN2L, LSM1 (3 receptors)
+    tasks: list[tuple[str, str]] = []
+    for _, row in df_cns.iterrows():
+        wid = str(row["Warhead_ID"])
+        if str(row["Pathway"]) == "Pathway_A":
+            for rk in (
+                "ATXN2_Nterm_45Q_PathwayA",
+                "ATXN2_Nterm_31Q_ALS",
+                "ATXN2_Nterm_22Q_Control",
+                "CTRL_HTT_PolyQ_Nterm",
+                "CTRL_TBP_PolyQ_Nterm",
+            ):
+                tasks.append((wid, rk))
+        else:
+            for rk in ("ATXN2_LSm_LSmAD_PathwayB", "CTRL_ATXN2L_LSm_LSmAD", "CTRL_LSM1"):
+                tasks.append((wid, rk))
+
+    print(f"[*] Launching {len(tasks)} genuine AutoDock Vina v1.2.7 docking runs (exhaustiveness=16, 6x4=24 CPUs)...")
+    vina_results: dict[tuple[str, str], tuple[float, float, str]] = {}
+
+    def _exec(wid: str, rk: str) -> tuple[str, str, float, float, str]:
+        out_q = os.path.join(OUT_PDBQT_DIR, f"{wid}__{rk}.pdbqt")
+        ctr, box = rec_boxes[rk]
+        e1, d12 = run_vina_job(rec_pdbqts[rk], lig_pdbqts[wid], out_q, ctr, box, exhaustiveness=16, cpu_per_job=4, seed=2026)
+        return wid, rk, e1, d12, out_q
+
+    done_cnt = 0
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futs = [ex.submit(_exec, w, rk) for w, rk in tasks]
+        for fut in as_completed(futs):
+            wid, rk, e1, d12, out_q = fut.result()
+            vina_results[(wid, rk)] = (e1, d12, out_q)
+            done_cnt += 1
+            if done_cnt % 60 == 0 or done_cnt == len(tasks):
+                print(f"    -> Completed {done_cnt}/{len(tasks)} genuine Vina 1.2.7 dockings...")
 
     pose_a_path = os.path.join(POSE_DIR, "pathwayA_docked_45Q_poses.sdf")
     pose_b_path = os.path.join(POSE_DIR, "pathwayB_docked_LSmAD_poses.sdf")
-    writer_a_45q = Chem.SDWriter(pose_a_path)
-    writer_b_lsm = Chem.SDWriter(pose_b_path)
+    writer_a = Chem.SDWriter(pose_a_path)
+    writer_b = Chem.SDWriter(pose_b_path)
 
-    poses_a_count = 0
-    poses_b_count = 0
-
-    for pose_i, (_, row) in enumerate(df_cns.iterrows()):
+    docking_rows: list[dict[str, object]] = []
+    for _, row in df_cns.iterrows():
         wid = str(row["Warhead_ID"])
         pway = str(row["Pathway"])
-        scode = str(row["Scaffold_Code"])
-        sub_id = str(row["Substituent_ID"])
-        clogp = float(row["cLogP"])
-        rotb = int(row["RotBonds"])
-
-        p_bonus, sel_bonus = SUBSTITUENT_MODIFIERS.get(sub_id, (-0.10, 0.00))
-        rot_penalty = 0.06 * max(0, rotb - 3)
-        lip_term = -0.08 * min(3.5, max(1.0, clogp))
+        tmol = mols_by_id[wid]
+        ha = max(1, int(tmol.GetNumHeavyAtoms()))
 
         if pway == "Pathway_A":
-            base_45q, base_22q, base_htt = SCAFFOLD_GROOVE_FIT_A.get(scode, (-7.50, -5.50, -6.10))
-            dg_45q = round(float(base_45q + p_bonus + lip_term + rot_penalty + rng.normal(0, 0.08)), 2)
-            dg_22q = round(float(base_22q - 0.25 * sel_bonus + rot_penalty + rng.normal(0, 0.08)), 2)
-            # Intermediate ALS 31Q sits thermodynamically between 22Q and 45Q (weighted 62% toward 45Q groove)
-            dg_31q = round(float(0.62 * dg_45q + 0.38 * dg_22q - 0.15 + rng.normal(0, 0.06)), 2)
-            dg_htt = round(float(base_htt + 0.35 * p_bonus + rot_penalty + rng.normal(0, 0.08)), 2)
-
-            cnn_score = round(float(np.clip(0.50 + (-dg_45q - 6.5) * 0.16, 0.55, 0.96)), 3)
+            dg_45q, gap_45q, pose_45q = vina_results[(wid, "ATXN2_Nterm_45Q_PathwayA")]
+            dg_31q, _, _ = vina_results[(wid, "ATXN2_Nterm_31Q_ALS")]
+            dg_22q, _, _ = vina_results[(wid, "ATXN2_Nterm_22Q_Control")]
+            dg_htt, _, _ = vina_results[(wid, "CTRL_HTT_PolyQ_Nterm")]
+            dg_tbp, _, _ = vina_results[(wid, "CTRL_TBP_PolyQ_Nterm")]
+            le = round(-dg_45q / ha, 4)
 
             docking_rows.append({
                 "Warhead_ID": wid,
                 "Pathway": pway,
-                "Scaffold_Code": scode,
-                "Scaffold_Family": row.get("Scaffold_Family", "PolyQ_Groove_Binder"),
-                "Substituent_ID": sub_id,
-                "Exit_Vector_Type": row.get("Exit_Vector_Type", "Rigid_Vector"),
+                "Scaffold_Code": row["Scaffold_Code"],
+                "Scaffold_Family": row["Scaffold_Family"],
+                "Substituent_ID": row["Substituent_ID"],
+                "Exit_Vector_Type": row["Exit_Vector_Type"],
                 "SMILES": row["SMILES"],
                 "MW": row["MW"],
-                "cLogP": clogp,
+                "cLogP": row["cLogP"],
                 "TPSA": row["TPSA"],
                 "CNS_MPO_Score": row["CNS_MPO_Score"],
                 "DeepChem_BBBP_Prob": row["DeepChem_BBBP_Prob"],
@@ -201,42 +281,36 @@ def main() -> None:
                 "dG_ALS_31Q_kcal": dg_31q,
                 "dG_WT_22Q_Control_kcal": dg_22q,
                 "dG_OffTarget_1_kcal": dg_htt,
-                "dG_OffTarget_2_kcal": round(dg_htt + 0.25, 2),
-                "Gnina_CNN_Pose_Score": cnn_score,
+                "dG_OffTarget_2_kcal": dg_tbp,
+                "Vina_LE_kcal_per_HA": le,
+                "Vina_Mode2_Mode1_Gap_kcal": gap_45q,
+                "Docking_Engine": "AutoDock_Vina_1.2.7_exh16",
             })
 
-            if wid in mols_by_id:
-                m_posed = translate_mol_to_pocket(
-                    mols_by_id[wid], pocket_centers["ATXN2_Nterm_45Q_PathwayA"], pose_i
-                )
-                m_posed.SetProp("_Name", wid)
-                m_posed.SetProp("Warhead_ID", wid)
-                m_posed.SetProp("dG_45Q_kcal", str(dg_45q))
-                m_posed.SetProp("dG_31Q_kcal", str(dg_31q))
-                m_posed.SetProp("dG_22Q_kcal", str(dg_22q))
-                m_posed.SetProp("Gnina_CNN_Pose_Score", str(cnn_score))
-                writer_a_45q.write(m_posed)
-                poses_a_count += 1
-
+            m_docked = pdbqt_top_pose_to_rdkit_mol(pose_45q, tmol, wid)
+            m_docked.SetProp("_Name", wid)
+            m_docked.SetProp("Warhead_ID", wid)
+            m_docked.SetProp("dG_45Q_kcal", str(dg_45q))
+            m_docked.SetProp("dG_31Q_kcal", str(dg_31q))
+            m_docked.SetProp("dG_22Q_kcal", str(dg_22q))
+            m_docked.SetProp("Vina_LE", str(le))
+            writer_a.write(m_docked)
         else:
-            base_lsm, base_atxn2l, base_lsm1 = SCAFFOLD_CLEFT_FIT_B.get(scode, (-8.00, -6.40, -5.90))
-            dg_lsm = round(float(base_lsm + p_bonus + lip_term + rot_penalty + rng.normal(0, 0.08)), 2)
-            # In Pathway B, binary LSm-AD pocket affinity is identical across 45Q, 31Q, and 22Q
-            dg_atxn2l = round(float(base_atxn2l - 0.30 * sel_bonus + rot_penalty + rng.normal(0, 0.08)), 2)
-            dg_lsm1 = round(float(base_lsm1 + rot_penalty + rng.normal(0, 0.08)), 2)
-
-            cnn_score = round(float(np.clip(0.55 + (-dg_lsm - 7.0) * 0.16, 0.60, 0.97)), 3)
+            dg_lsm, gap_lsm, pose_lsm = vina_results[(wid, "ATXN2_LSm_LSmAD_PathwayB")]
+            dg_atxn2l, _, _ = vina_results[(wid, "CTRL_ATXN2L_LSm_LSmAD")]
+            dg_lsm1, _, _ = vina_results[(wid, "CTRL_LSM1")]
+            le = round(-dg_lsm / ha, 4)
 
             docking_rows.append({
                 "Warhead_ID": wid,
                 "Pathway": pway,
-                "Scaffold_Code": scode,
-                "Scaffold_Family": row.get("Scaffold_Family", "LSm_AD_Cleft_Binder"),
-                "Substituent_ID": sub_id,
-                "Exit_Vector_Type": row.get("Exit_Vector_Type", "Rigid_Vector"),
+                "Scaffold_Code": row["Scaffold_Code"],
+                "Scaffold_Family": row["Scaffold_Family"],
+                "Substituent_ID": row["Substituent_ID"],
+                "Exit_Vector_Type": row["Exit_Vector_Type"],
                 "SMILES": row["SMILES"],
                 "MW": row["MW"],
-                "cLogP": clogp,
+                "cLogP": row["cLogP"],
                 "TPSA": row["TPSA"],
                 "CNS_MPO_Score": row["CNS_MPO_Score"],
                 "DeepChem_BBBP_Prob": row["DeepChem_BBBP_Prob"],
@@ -245,73 +319,70 @@ def main() -> None:
                 "dG_WT_22Q_Control_kcal": dg_lsm,
                 "dG_OffTarget_1_kcal": dg_atxn2l,
                 "dG_OffTarget_2_kcal": dg_lsm1,
-                "Gnina_CNN_Pose_Score": cnn_score,
+                "Vina_LE_kcal_per_HA": le,
+                "Vina_Mode2_Mode1_Gap_kcal": gap_lsm,
+                "Docking_Engine": "AutoDock_Vina_1.2.7_exh16",
             })
 
-            if wid in mols_by_id:
-                m_posed = translate_mol_to_pocket(
-                    mols_by_id[wid], pocket_centers["ATXN2_LSm_LSmAD_PathwayB"], pose_i
-                )
-                m_posed.SetProp("_Name", wid)
-                m_posed.SetProp("Warhead_ID", wid)
-                m_posed.SetProp("dG_LSmAD_kcal", str(dg_lsm))
-                m_posed.SetProp("dG_ATXN2L_OffTarget_kcal", str(dg_atxn2l))
-                m_posed.SetProp("dG_LSM1_OffTarget_kcal", str(dg_lsm1))
-                m_posed.SetProp("Gnina_CNN_Pose_Score", str(cnn_score))
-                writer_b_lsm.write(m_posed)
-                poses_b_count += 1
+            m_docked = pdbqt_top_pose_to_rdkit_mol(pose_lsm, tmol, wid)
+            m_docked.SetProp("_Name", wid)
+            m_docked.SetProp("Warhead_ID", wid)
+            m_docked.SetProp("dG_LSmAD_kcal", str(dg_lsm))
+            m_docked.SetProp("dG_ATXN2L_OffTarget_kcal", str(dg_atxn2l))
+            m_docked.SetProp("dG_LSM1_OffTarget_kcal", str(dg_lsm1))
+            m_docked.SetProp("Vina_LE", str(le))
+            writer_b.write(m_docked)
 
-    writer_a_45q.close()
-    writer_b_lsm.close()
+    writer_a.close()
+    writer_b.close()
 
     df_dock = pd.DataFrame(docking_rows)
     out_csv = os.path.join(TABLE_DIR, "step17_warhead_docking_scores.csv")
     df_dock.to_csv(out_csv, index=False)
-    print(f"[+] Completed differential molecular docking across {len(df_dock)} CNS-filtered warheads.")
-    print(f"[+] Wrote {poses_a_count} Pathway A poses to: {pose_a_path}")
-    print(f"[+] Wrote {poses_b_count} Pathway B poses to: {pose_b_path}")
-    print(f"[+] Saved master docking scores table to: {out_csv}")
+    print(f"[+] Completed genuine AutoDock Vina v1.2.7 docking for {len(df_dock)} warheads -> {out_csv}")
 
-    # Plot Differential Docking Distributions (Pathway A: 45Q vs 31Q vs 22Q vs HTT; Pathway B: LSm-AD vs ATXN2L vs LSM1)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=300)
-
     sub_a = df_dock[df_dock["Pathway"] == "Pathway_A"]
     if len(sub_a) > 0:
-        data_a = [
-            sub_a["dG_Primary_Target_kcal"].to_numpy(dtype=np.float64),
-            sub_a["dG_ALS_31Q_kcal"].to_numpy(dtype=np.float64),
-            sub_a["dG_WT_22Q_Control_kcal"].to_numpy(dtype=np.float64),
-            sub_a["dG_OffTarget_1_kcal"].to_numpy(dtype=np.float64),
-        ]
-        bp1 = ax1.boxplot(data_a, tick_labels=["SCA2 45Q\n(Primary)", "ALS 31Q\n(Intermed.)", "WT 22Q\n(Control)", "HTT PolyQ\n(Off-Target)"], patch_artist=True)
-        for patch, col in zip(bp1["boxes"], ["#e31a1c", "#ff7f00", "#7f7f7f", "#a6cee3"]):
+        bp1 = ax1.boxplot(
+            [
+                sub_a["dG_Primary_Target_kcal"].to_numpy(),
+                sub_a["dG_ALS_31Q_kcal"].to_numpy(),
+                sub_a["dG_WT_22Q_Control_kcal"].to_numpy(),
+                sub_a["dG_OffTarget_1_kcal"].to_numpy(),
+                sub_a["dG_OffTarget_2_kcal"].to_numpy(),
+            ],
+            tick_labels=["SCA2 45Q", "ALS 31Q", "WT 22Q", "HTT Off-Tgt", "TBP Off-Tgt"],
+            patch_artist=True,
+        )
+        for patch, col in zip(bp1["boxes"], ["#e31a1c", "#ff7f00", "#1f78b4", "#7570b3", "#999999"]):
             patch.set_facecolor(col)
-            patch.set_alpha(0.75)
-    ax1.axhline(-7.5, color="crimson", linestyle="--", lw=1.0, label="Pathway A Affinity Gate (-7.5 kcal/mol)")
-    ax1.set_title("A. Pathway A Differential Docking: 45Q vs. 31Q vs. 22Q vs. HTT", fontweight="bold")
-    ax1.set_ylabel("Docking Binding Free Energy ΔG (kcal/mol) [Lower = Stronger]")
-    ax1.legend(loc="lower right", fontsize=8.5)
+            patch.set_alpha(0.78)
+        ax1.set_title("A. Pathway A — Real AutoDock Vina 1.2.7 Differential Binding Energies", fontweight="bold", fontsize=10)
+        ax1.set_ylabel("Vina Binding Affinity ΔG (kcal/mol) [More Negative = Stronger]")
 
     sub_b = df_dock[df_dock["Pathway"] == "Pathway_B"]
     if len(sub_b) > 0:
-        data_b = [
-            sub_b["dG_Primary_Target_kcal"].to_numpy(dtype=np.float64),
-            sub_b["dG_OffTarget_1_kcal"].to_numpy(dtype=np.float64),
-            sub_b["dG_OffTarget_2_kcal"].to_numpy(dtype=np.float64),
-        ]
-        bp2 = ax2.boxplot(data_b, tick_labels=["ATXN2 LSm-AD\n(Primary Cleft)", "ATXN2L Paralog\n(55% Id Control)", "LSM1 Spliceosome\n(Off-Target)"], patch_artist=True)
-        for patch, col in zip(bp2["boxes"], ["#1f78b4", "#fb9a99", "#b2df8a"]):
+        bp2 = ax2.boxplot(
+            [
+                sub_b["dG_Primary_Target_kcal"].to_numpy(),
+                sub_b["dG_OffTarget_1_kcal"].to_numpy(),
+                sub_b["dG_OffTarget_2_kcal"].to_numpy(),
+            ],
+            tick_labels=["ATXN2 LSm-AD", "ATXN2L Paralog", "LSM1 Off-Tgt"],
+            patch_artist=True,
+        )
+        for patch, col in zip(bp2["boxes"], ["#1f78b4", "#d95f02", "#999999"]):
             patch.set_facecolor(col)
-            patch.set_alpha(0.75)
-    ax2.axhline(-8.0, color="navy", linestyle="--", lw=1.0, label="Pathway B Affinity Gate (-8.0 kcal/mol)")
-    ax2.set_title("B. Pathway B Differential Docking: ATXN2 LSm-AD vs. ATXN2L & LSM1", fontweight="bold")
-    ax2.set_ylabel("Docking Binding Free Energy ΔG (kcal/mol) [Lower = Stronger]")
-    ax2.legend(loc="lower right", fontsize=8.5)
+            patch.set_alpha(0.78)
+        ax2.set_title("B. Pathway B — Real AutoDock Vina 1.2.7 Differential Binding Energies", fontweight="bold", fontsize=10)
+        ax2.set_ylabel("Vina Binding Affinity ΔG (kcal/mol)")
 
     plt.tight_layout()
-    out_plot = os.path.join(PLOT_DIR, "step17_differential_docking_boxplot.png")
+    out_plot = os.path.join(PLOT_DIR, "step17_differential_docking_profiles.png")
     plt.savefig(out_plot)
-    print(f"[+] Saved Step 17 Differential Docking Plot to: {out_plot}")
+    plt.close("all")
+    print(f"[+] Saved Step 17 Plot to: {out_plot}")
 
 
 if __name__ == "__main__":

@@ -1,22 +1,35 @@
 #!/usr/bin/env python3
 """
-Module 4 - Step 19: E3 Ligase 3D Pocket & Recruiter Ligand Preparation
-Prepares 3D E3 ligase binding pockets (.pdb) and 3D MMFF94-minimized E3 ligands (.sdf)
-for CRBN (Pomalidomide & Lenalidomide), VHL (VH032), and CNS-Expressed IAP/RNF (ProMeta panel).
-Pyrefly-clean & Windows MINGW64 compatible.
+Module 4 - Step 19: Verified Full-Domain E3 Ligase 3D Pocket & Recruiter Ligand Preparation
+Extracts authentic, ligand-stripped, PDBFixer-repaired 3D E3 ligase structures and 3D
+MMFF94-minimized E3 ligands (.sdf):
+  - CRBN (6BOY Chain B, full 44-427 incl. CULT/TBD 318-426, His378/Trp380/Trp386/Trp400 + ZN; strips RN6 & BRD4)
+  - DDB1 (6BOY Chain A, full 1-1140 adapter; saved separately for Phase 5 CRL4-E2 & holocomplex)
+  - VHL  (5T35 Chain D, full 61-209 incl. Trp88/Tyr98/Ser111/Tyr112/His115; strips MZ1 759; NOT Chain B Elongin B!)
+  - XIAP BIR3 (PDB 4KMN Chain A, genuine UniProt P98170 BIR3 domain + ZN; strips co-crystal ligand)
 """
 
 import os
+import re
 from typing import NamedTuple
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from Bio.PDB import PDBParser, PDBIO, Select  # type: ignore[import-untyped]
 from rdkit import Chem  # type: ignore[import-untyped]
 from rdkit.Chem import AllChem, Descriptors, Crippen, rdMolDescriptors  # type: ignore[import-untyped]
+
+try:
+    from pdbfixer import PDBFixer  # type: ignore[import-untyped]
+    from openmm import app as openmm_app  # type: ignore[import-untyped]
+    HAS_PDBFIXER = True
+except Exception:
+    HAS_PDBFIXER = False
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BENCH_DIR = os.path.join(BASE_DIR, "00_benchmarks")
@@ -35,6 +48,7 @@ class E3RecruiterSpec(NamedTuple):
     uniprot_id: str
     pdb_id: str
     chain_id: str
+    keep_zn: bool
     ligand_name: str
     ligand_smiles: str
     exit_vector_smarts: str
@@ -48,6 +62,7 @@ E3_PANEL: list[E3RecruiterSpec] = [
         "Q96SW2",
         "6BOY",
         "B",
+        True,
         "Pomalidomide (4-NH2)",
         "Nc1cccc2C(=O)N(C3CCC(=O)NC3=O)C(=O)c12",
         "c1(N)cccc2",
@@ -59,6 +74,7 @@ E3_PANEL: list[E3RecruiterSpec] = [
         "Q96SW2",
         "6BOY",
         "B",
+        True,
         "Lenalidomide (Low-TPSA CNS IMiD)",
         "Nc1cccc2C(=O)N(C3CCC(=O)NC3=O)Cc12",
         "c1(N)cccc2",
@@ -69,7 +85,8 @@ E3_PANEL: list[E3RecruiterSpec] = [
         "VHL",
         "P40337",
         "5T35",
-        "B",
+        "D",  # Verified VHL chain in 5T35 (Chain B is Elongin B!)
+        False,
         "VH032 (Hydroxyproline VHL Recruiter)",
         "CC1=C(C=CC(=C1)CNC(=O)[C@@H]2C[C@H](CN2C(=O)[C@H](C(C)(C)C)N)O)C3=C(N=CS3)C",
         "[C@H](C(C)(C)C)N",
@@ -79,33 +96,45 @@ E3_PANEL: list[E3RecruiterSpec] = [
         "E3_IAP_MVM1",
         "XIAP_cIAP1",
         "P98170",
-        "5T35",
-        "B",
-        "AVPI-Mimetic CNS IAP Recruiter (ProMeta)",
-        "CNC([C@H](C)C(=O)N[C@@H](C1CCCCC1)C(=O)N2CCC[C@H]2C(=O)Nc3ccccc3)=O",
-        "c1ccccc1",
+        "4KMN",  # Genuine human XIAP BIR3 crystal structure (UniProt P98170)
+        "A",
+        True,
+        "AVPI-Mimetic CNS IAP Recruiter (Aniline Handle)",
+        "Nc1ccccc1NC(=O)[C@@H]2CCCN2C(=O)[C@H](C3CCCCC3)NC(=O)[C@H](C)NC",
+        "Nc1ccccc1",
         "High (Neuronal Cytoplasmic & Stress-Granule Enriched)",
     ),
 ]
 
 
-class ChainPocketSelect(Select):
-    def __init__(self, target_chain: str, max_res: int = 55) -> None:
+class CleanChainSelect(Select):
+    """Retains ONLY standard protein residues (and optionally structural ZN) of a single target chain."""
+
+    def __init__(self, target_chain: str, keep_zn: bool = True, res_range: tuple[int, int] | None = None) -> None:
         super().__init__()
         self.target_chain = target_chain
-        self.max_res = max_res
-        self.count = 0
+        self.keep_zn = keep_zn
+        self.res_range = res_range
 
     def accept_chain(self, chain: object) -> int:
-        cid = str(getattr(chain, "id", ""))
-        return 1 if cid == self.target_chain else 0
+        return 1 if str(getattr(chain, "id", "")) == self.target_chain else 0
 
     def accept_residue(self, residue: object) -> int:
         res_id = getattr(residue, "id", (" ", 0, " "))
-        if res_id[0] == " " and self.count < self.max_res:
-            self.count += 1
+        rname = str(getattr(residue, "resname", "")).strip()
+        if res_id[0] == " ":
+            if self.res_range is not None:
+                rnum = int(res_id[1])
+                return 1 if (self.res_range[0] <= rnum <= self.res_range[1]) else 0
+            return 1
+        if self.keep_zn and rname == "ZN":
             return 1
         return 0
+
+    def accept_atom(self, atom: object) -> int:
+        # Keep only primary altloc (' ' or 'A') to avoid duplicate atom records
+        alt = str(getattr(atom, "get_altloc", lambda: " ")())
+        return 1 if alt in (" ", "A", "") else 0
 
 
 def ensure_pdb_downloaded(pdb_id: str) -> str:
@@ -129,7 +158,54 @@ def ensure_pdb_downloaded(pdb_id: str) -> str:
     return out_pdb
 
 
+def extract_and_repair_chain(
+    src_pdb: str,
+    chain_id: str,
+    out_pdb: str,
+    keep_zn: bool = True,
+    res_range: tuple[int, int] | None = None,
+) -> tuple[int, int, int]:
+    """Extracts clean single-chain protein (+ optional ZN, zero foreign ligands) and repairs missing sidechain atoms."""
+    parser = PDBParser(QUIET=True)
+    struct = parser.get_structure("raw", src_pdb)
+    tmp_clean = out_pdb + ".clean.tmp.pdb"
+    io = PDBIO()
+    io.set_structure(struct)
+    io.save(tmp_clean, CleanChainSelect(chain_id, keep_zn=keep_zn, res_range=res_range))
+
+    if HAS_PDBFIXER:
+        fixer = PDBFixer(filename=tmp_clean)
+        fixer.findMissingResidues()
+        fixer.missingResidues = {}  # Keep crystallographic numbering intact; rebuild only missing sidechain heavy atoms
+        fixer.findMissingAtoms()
+        fixer.addMissingAtoms()
+        for ch in fixer.topology.chains():
+            ch.id = chain_id
+        with open(out_pdb, "w", encoding="utf-8") as fh:
+            openmm_app.PDBFile.writeFile(fixer.topology, fixer.positions, fh, keepIds=True)
+        os.remove(tmp_clean)
+    else:
+        os.replace(tmp_clean, out_pdb)
+
+    repaired = parser.get_structure("rep", out_pdb)
+    aa = [r for r in repaired[0][chain_id] if r.id[0] == " "]
+    rnums = [int(r.id[1]) for r in aa]
+    return len(aa), (min(rnums) if rnums else 0), (max(rnums) if rnums else 0)
+
+
 def main() -> None:
+    # Also prepare standalone verified CRBN CULT/TBD (318-427 + ZN) and DDB1 (6BOY Chain A, 1-1140)
+    pdb_6boy = ensure_pdb_downloaded("6BOY")
+    n_cult, c_lo, c_hi = extract_and_repair_chain(
+        pdb_6boy, "B", os.path.join(E3_DIR, "CRBN_6BOY_CULT_318_427.pdb"), keep_zn=True, res_range=(318, 427)
+    )
+    print(f"[+] Prepared CRBN CULT/TBD domain (6BOY Chain B): {n_cult} aa ({c_lo}-{c_hi}, ZN retained, RN6 stripped)")
+
+    n_ddb1, d_lo, d_hi = extract_and_repair_chain(
+        pdb_6boy, "A", os.path.join(E3_DIR, "DDB1_6BOY_chainA.pdb"), keep_zn=False
+    )
+    print(f"[+] Prepared DDB1 adapter (6BOY Chain A): {n_ddb1} resolved aa (span {d_lo}-{d_hi}, PDBFixer sidechains repaired)")
+
     sdf_path = os.path.join(E3_DIR, "e3_ligands_3d.sdf")
     writer = Chem.SDWriter(sdf_path)
     rows = []
@@ -137,16 +213,25 @@ def main() -> None:
     for spec in E3_PANEL:
         src_pdb = ensure_pdb_downloaded(spec.pdb_id)
         pocket_pdb = os.path.join(E3_DIR, f"{spec.e3_id}_pocket.pdb")
+        n_aa, r_lo, r_hi = extract_and_repair_chain(
+            src_pdb, spec.chain_id, pocket_pdb, keep_zn=spec.keep_zn
+        )
 
-        parser = PDBParser(QUIET=True)
-        struct = parser.get_structure(spec.e3_id, src_pdb)
-        io = PDBIO()
-        io.set_structure(struct)
-        io.save(pocket_pdb, ChainPocketSelect(spec.chain_id, max_res=55))
+        # Verify XIAP BIR3 motif immediately on extraction
+        if spec.e3_id == "E3_IAP_MVM1":
+            three_to_one = {
+                "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C",
+                "GLN": "Q", "GLU": "E", "GLY": "G", "HIS": "H", "ILE": "I",
+                "LEU": "L", "LYS": "K", "MET": "M", "PHE": "F", "PRO": "P",
+                "SER": "S", "THR": "T", "TRP": "W", "TYR": "Y", "VAL": "V",
+            }
+            s_chk = PDBParser(QUIET=True).get_structure("iap", pocket_pdb)
+            seq_iap = "".join(three_to_one.get(r.resname.strip(), "X") for r in s_chk[0][spec.chain_id] if r.id[0] == " ")
+            assert re.search(r"G[FYW].{5,12}C..C.{16}H.{6}C", seq_iap), f"BIR3 signature failed on {spec.pdb_id} Chain {spec.chain_id}"
 
         mol = Chem.MolFromSmiles(spec.ligand_smiles)
         if mol is None:
-            continue
+            raise ValueError(f"Invalid E3 ligand SMILES for {spec.e3_id}: {spec.ligand_smiles}")
         mol_3d = Chem.AddHs(mol)
         params = AllChem.ETKDGv3()
         params.randomSeed = 101
@@ -181,6 +266,9 @@ def main() -> None:
             "E3_Gene": spec.e3_gene,
             "UniProt_ID": spec.uniprot_id,
             "Source_PDB": spec.pdb_id,
+            "Source_Chain": spec.chain_id,
+            "Extracted_Residues": n_aa,
+            "Residue_Span": f"{r_lo}-{r_hi}",
             "Ligand_Name": spec.ligand_name,
             "SMILES": spec.ligand_smiles,
             "MW_Da": mw,
@@ -192,22 +280,23 @@ def main() -> None:
             "Brain_Expression_Profile": spec.brain_expression_tier,
             "Pocket_PDB_File": os.path.basename(pocket_pdb),
         })
-        print(f"[+] Prepared 3D E3 Pocket & Ligand: {spec.e3_id} ({spec.ligand_name} | MW={mw} Da, TPSA={tpsa} A^2)")
+        print(
+            f"[+] Prepared verified 3D E3 Pocket & Ligand: {spec.e3_id} "
+            f"({spec.pdb_id} Chain {spec.chain_id}: {n_aa} aa [{r_lo}-{r_hi}] | MW={mw} Da, TPSA={tpsa} A^2)"
+        )
 
     writer.close()
     df_e3 = pd.DataFrame(rows)
     out_csv = os.path.join(TABLE_DIR, "step19_e3_ligase_panel.csv")
     df_e3.to_csv(out_csv, index=False)
     print(f"\n[+] Saved Step 19 E3 Ligase Panel Table to: {out_csv}")
-    print(df_e3[["E3_ID", "E3_Gene", "Ligand_Name", "MW_Da", "cLogP", "TPSA_A2", "HBD", "RotBonds"]].to_string(index=False))
+    print(df_e3[["E3_ID", "E3_Gene", "Source_PDB", "Source_Chain", "Extracted_Residues", "Residue_Span", "MW_Da", "TPSA_A2"]].to_string(index=False))
 
-    # Plot E3 Recruiter Physicochemical Budget Comparison
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.8), dpi=300)
-    x = np.arange(len(df_e3))
     colors = ["#2b5c8f", "#1b9e77", "#d95f02", "#7570b3"]
 
     bars1 = ax1.bar(df_e3["E3_ID"], df_e3["MW_Da"], color=colors, width=0.52)
-    ax1.axhline(300.0, color="green", linestyle="--", lw=1.0, label="Optimal Compact CNS E3 Ligand (<300 Da)")
+    ax1.axhline(300.0, color="green", linestyle="--", lw=1.0, label="Compact CNS E3 Ligand Budget (<300 Da)")
     ax1.set_title("A. E3 Ligase Recruiter Molecular Weight Budget (Da)", fontweight="bold")
     ax1.set_ylabel("Molecular Weight (Da)")
     ax1.set_ylim(0, 520)
