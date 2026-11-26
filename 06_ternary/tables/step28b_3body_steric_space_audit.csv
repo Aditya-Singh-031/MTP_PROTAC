@@ -1,0 +1,7 @@
+Structure_Label,PROTAC_ID,Pathway,Linker_Span_A,POI_to_E3_Min_Dist_A,Warhead_to_Pocket_Offset_A,E3Head_to_CRBN_Core_Dist_A,Steric_Clash_Free,PDB_Filename
+LEAD_1_PathA,PROTAC_0415,Pathway_A,11.2,0.53,0.0,6.5,False,LEAD_1_PathA_PROTAC_0415_3body.pdb
+LEAD_2_PathA,PROTAC_0055,Pathway_A,11.2,2.66,0.0,36.65,True,LEAD_2_PathA_PROTAC_0055_3body.pdb
+LEAD_3_PathA,PROTAC_0175,Pathway_A,11.2,0.57,0.0,6.5,False,LEAD_3_PathA_PROTAC_0175_3body.pdb
+LEAD_4_PathB,PROTAC_0775,Pathway_B,11.2,2.99,0.0,37.1,True,LEAD_4_PathB_PROTAC_0775_3body.pdb
+LEAD_5_PathB,PROTAC_0655,Pathway_B,11.2,0.34,0.0,6.5,False,LEAD_5_PathB_PROTAC_0655_3body.pdb
+LEAD4_StericRelief_13_5A,PROTAC_0776,Pathway_B,13.5,0.25,0.0,6.5,False,LEAD4_StericRelief_13_5A_PROTAC_0776_3body.pdb
