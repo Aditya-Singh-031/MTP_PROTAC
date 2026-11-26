@@ -260,10 +260,10 @@ def find_clash_free_ternary_transform(
     best_score = -1e12
     best_result: tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64], dict[str, float]] | None = None
 
-    radial_grid = [0.0, 1.0, 2.0, 3.0] if not is_control else [3.5, 5.0, 7.0]
-    tilt_grid_deg = [0.0, 22.0, 45.0, 68.0] if extra_e3_coords is None else [0.0, 25.0, 50.0, 75.0, 100.0]
+    radial_grid = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0] if not is_control else [3.5, 5.5, 7.5, 10.0]
+    tilt_grid_deg = [0.0, 20.0, 40.0, 60.0, 80.0, 100.0]
 
-    for lig_0 in seated_confs[:12]:
+    for lig_0 in seated_confs[:20]:
         w_com_0 = np.mean(lig_0[warhead_idxs], axis=0)
         # Direction from warhead anchor toward CRBN core
         l_axis = e3_com - w_com_0
@@ -289,18 +289,18 @@ def find_clash_free_ternary_transform(
                 else:
                     r_align = axis_angle_rotation(cross_v / s_val, float(np.arctan2(s_val, c_val)))
 
-                for spin_deg in (0, 90, 180, 270):
+                for spin_deg in (0, 60, 120, 180, 240, 300):
                     r_spin = axis_angle_rotation(target_axis, np.deg2rad(spin_deg))
                     rot_tot = r_align.T @ r_spin.T  # row-vector convention: p @ rot_tot
 
                     for rad_off in radial_grid:
-                        anchor = poi_pocket_center + out_dir * rad_off
+                        anchor = poi_pocket_center + target_axis * rad_off
                         tran_tot = anchor - w_com_0 @ rot_tot
 
                         lig_t = lig_0 @ rot_tot + tran_tot
                         # Quick check: warhead engagement with pocket lining (active leads)
                         d_w_pkt, _, _ = min_dist_and_clashes(lig_t[warhead_idxs], poi_pocket_lining_coords)
-                        if (not is_control) and d_w_pkt > 4.2:
+                        if (not is_control) and d_w_pkt > 4.3:
                             continue
 
                         # Fast subsampled clash screen
@@ -797,7 +797,7 @@ def assemble_and_minimize_ternary_complex(
 
     # 1. Crystallographically seat PROTAC glutarimide inside 6BOY CRBN Tri-Trp cage
     m_out, seated_confs, glut_match, warhead_idxs = generate_crbn_seated_protac_conformers(
-        protac_smiles, e3_heavy, n_confs=80, seed=seed
+        protac_smiles, e3_heavy, n_confs=120, seed=seed
     )
 
     # 2. Sample clash-free rigid-body orientations anchoring warhead in POI pocket
