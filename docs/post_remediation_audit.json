@@ -1,0 +1,60 @@
+{
+  "overall_passed": true,
+  "gates_passed": 6,
+  "gates_total": 6,
+  "total_failures": 0,
+  "total_warnings": 2,
+  "gates": [
+    {
+      "gate_id": "GATE_1",
+      "title": "PDB Covalent Geometry & Side-Chain Completeness",
+      "passed": true,
+      "checked_count": 39,
+      "failures": [],
+      "warnings": []
+    },
+    {
+      "gate_id": "GATE_2",
+      "title": "E3 Ligase, Benchmark & Holocomplex Identity",
+      "passed": true,
+      "checked_count": 27,
+      "failures": [],
+      "warnings": [
+        "06_ternary/full_length_holocomplex_audit/FULL_LENGTH_1313aa_ATXN2_PathB_PROTAC_0633_CRBN_DDB1.pdb Chain C: crystallographic DDB1 (span 1-1140 = 1140 aa) has 808 resolved residues (missing crystal loops; rebuild with PDBFixer/AF before MD)",
+        "06_ternary/full_length_holocomplex_audit/FULL_LENGTH_1335aa_ATXN2_45Q_PathA_PROTAC_0516_CRBN_DDB1.pdb Chain C: crystallographic DDB1 (span 1-1140 = 1140 aa) has 808 resolved residues (missing crystal loops; rebuild with PDBFixer/AF before MD)"
+      ]
+    },
+    {
+      "gate_id": "GATE_3",
+      "title": "Ternary Steric Clashes & Binding Pose Engagement",
+      "passed": true,
+      "checked_count": 15,
+      "failures": [],
+      "warnings": []
+    },
+    {
+      "gate_id": "GATE_4",
+      "title": "Anti-Proxy Statistical & Physicality Audit (CSVs)",
+      "passed": true,
+      "checked_count": 14,
+      "failures": [],
+      "warnings": []
+    },
+    {
+      "gate_id": "GATE_5",
+      "title": "Medicinal Chemistry, SDF Conformers & Negative-Control Audit",
+      "passed": true,
+      "checked_count": 159,
+      "failures": [],
+      "warnings": []
+    },
+    {
+      "gate_id": "GATE_6",
+      "title": "Sequence Construct PolyQ Length Fidelity",
+      "passed": true,
+      "checked_count": 6,
+      "failures": [],
+      "warnings": []
+    }
+  ]
+}

@@ -104,11 +104,10 @@ def run_genuine_ternary_openmm_md(
     protac_smiles: str,
     seed: int,
     equil_ps: float = 50.0,
-    prod_ns: float = 0.5,
-    n_frames: int = 50,
+    prod_ns: float = 0.25,
+    n_frames: int = 25,
     out_dir: str = TRAJ_DIR,
 ) -> tuple[pd.DataFrame, dict[int, float]]:
-    print(f"[*] Running genuine OpenMM 8.6.1 MD ({equil_ps:.0f} ps equil + {prod_ns:.2f} ns prod, 310 K) for {system_id}...")
     lig_coords_a = extract_ligand_heavy_coords_from_ternary(ternary_pdb)
 
     with tempfile.TemporaryDirectory() as tmpd:
@@ -134,7 +133,6 @@ def run_genuine_ternary_openmm_md(
     g_global = [n_prot + int(i) for i in g_match]
     w_global = [n_prot + int(i) for i in w_idxs]
 
-    # Identify Chain A CA atoms (with residue IDs for RMSF) and polar N/O atoms across chains
     ca_a_indices: list[int] = []
     ca_a_resids: list[int] = []
     polar_a: list[int] = []
@@ -158,9 +156,75 @@ def run_genuine_ternary_openmm_md(
                         polar_l.append(at.index)
 
     all_ca = pkg["ca_indices"]
+    plat, props = select_openmm_platform()
+    dcd_path = os.path.join(out_dir, f"{system_id}_openmm_gbn2.dcd")
+    state_log = os.path.join(out_dir, f"{system_id}_md_state.csv")
+
+    # Resume from already-completed real OpenMM DCD trajectory if valid (>= n_frames)
+    if os.path.exists(dcd_path) and os.path.exists(state_log) and os.path.getsize(dcd_path) > 500000 and os.path.getsize(state_log) > 1500:
+        try:
+            import MDAnalysis as mda  # type: ignore[import-untyped]
+
+            with tempfile.TemporaryDirectory() as td_top:
+                top_pdb = os.path.join(td_top, "top.pdb")
+                with open(top_pdb, "w", encoding="utf-8") as fh:
+                    app.PDBFile.writeFile(
+                        topology,
+                        [openmm.Vec3(float(x), float(y), float(z)) for x, y, z in pos_nm] * unit.nanometer,
+                        fh,
+                        keepIds=True,
+                    )
+                u = mda.Universe(top_pdb, dcd_path)
+                if len(u.trajectory) >= n_frames:
+                    print(f"[*] Analyzing existing genuine OpenMM DCD ({len(u.trajectory)} frames -> first {n_frames} frames, {prod_ns:.2f} ns) for {system_id}...")
+                    u.trajectory[0]
+                    ca_ref_a = np.asarray(u.atoms.positions[all_ca], dtype=np.float64)
+                    ca_a_ref = np.asarray(u.atoms.positions[ca_a_indices], dtype=np.float64)
+                    rows: list[dict[str, object]] = []
+                    aligned_ca_a_frames: list[npt.NDArray[np.float64]] = []
+                    last_dg_tern = float("nan")
+                    for fi in range(n_frames):
+                        u.trajectory[fi]
+                        p_a = np.asarray(u.atoms.positions, dtype=np.float64)
+                        p_nm = p_a * 0.1
+                        time_ns = round(((fi + 1) * (prod_ns / n_frames)), 4)
+                        rmsd_val = kabsch_rmsd(ca_ref_a, p_a[all_ca])
+                        r_a, t_a = kabsch_align(p_a[ca_a_indices], ca_a_ref)
+                        aligned_ca_a_frames.append(p_a[ca_a_indices] @ r_a + t_a)
+                        span_a = float(np.linalg.norm(np.mean(p_a[w_global], axis=0) - np.mean(p_a[g_global], axis=0)))
+                        hb_cnt = count_interface_hbonds(p_a, polar_a, polar_b, polar_l)
+                        if fi == 0 or ((fi + 1) % 5 == 0) or (fi + 1) == n_frames:
+                            dg_tern, _ = compute_openmm_gbn2_interaction_energies(
+                                system, p_nm, pkg["chain_a_indices"], pkg["chain_b_indices"], pkg["chain_l_indices"]
+                            )
+                            last_dg_tern = round(dg_tern, 2)
+                        rows.append({
+                            "System_ID": system_id,
+                            "Time_ns": time_ns,
+                            "Complex_Backbone_RMSD_A": round(rmsd_val, 3),
+                            "PROTAC_EndToEnd_Span_A": round(span_a, 3),
+                            "OpenMM_GBn2_dE_bind_kcal_mol": last_dg_tern,
+                            "Interface_Polar_Contacts_3_5A": hb_cnt,
+                            "Simulation_Protocol": f"Local_OpenMM8.6_amber14+OpenFF2.1+GBn2_{prod_ns}ns ({plat.getName()}); HPC 50ns explicit TIP3P in hpc_jobs/run_step29_md.slurm",
+                            "Trajectory_File": os.path.basename(dcd_path),
+                        })
+                    arr_a = np.asarray(aligned_ca_a_frames, dtype=np.float64)
+                    mean_a = np.mean(arr_a, axis=0, keepdims=True)
+                    rmsf_vals = np.sqrt(np.mean(np.sum((arr_a - mean_a) ** 2, axis=2), axis=0))
+                    rmsf_map = {int(rid): round(float(val), 3) for rid, val in zip(ca_a_resids, rmsf_vals)}
+                    df_out = pd.DataFrame(rows)
+                    print(
+                        f"    -> {system_id} (cached DCD): Mean RMSD={df_out['Complex_Backbone_RMSD_A'].mean():.2f} A | "
+                        f"Mean Span={df_out['PROTAC_EndToEnd_Span_A'].mean():.2f} A | "
+                        f"Mean GBn2 dE={df_out['OpenMM_GBn2_dE_bind_kcal_mol'].mean():.1f} kcal/mol"
+                    )
+                    return df_out, rmsf_map
+        except Exception as exc:
+            print(f"[!] Existing DCD analysis fallback ({exc}); running fresh OpenMM MD for {system_id}...")
+
+    print(f"[*] Running genuine OpenMM 8.6.1 MD ({equil_ps:.0f} ps equil + {prod_ns:.2f} ns prod, 310 K) for {system_id}...")
     integrator = openmm.LangevinMiddleIntegrator(310.0 * unit.kelvin, 1.0 / unit.picosecond, 0.002 * unit.picoseconds)
     integrator.setRandomNumberSeed(seed)
-    plat, props = select_openmm_platform()
 
     sim = app.Simulation(topology, system, integrator, plat, props)
     sim.context.setPositions([openmm.Vec3(float(x), float(y), float(z)) for x, y, z in pos_nm] * unit.nanometer)
@@ -176,8 +240,6 @@ def run_genuine_ternary_openmm_md(
     ca_ref_a = pos0_nm[all_ca] * 10.0
     ca_a_ref = pos0_nm[ca_a_indices] * 10.0
 
-    dcd_path = os.path.join(out_dir, f"{system_id}_openmm_gbn2.dcd")
-    state_log = os.path.join(out_dir, f"{system_id}_md_state.csv")
     total_prod_steps = int(round((prod_ns * 1e6) / 2.0))
     steps_per_frame = max(1, total_prod_steps // n_frames)
 
@@ -195,8 +257,8 @@ def run_genuine_ternary_openmm_md(
         )
     )
 
-    rows: list[dict[str, object]] = []
-    aligned_ca_a_frames: list[npt.NDArray[np.float64]] = []
+    rows = []
+    aligned_ca_a_frames = []
     last_dg_tern = float("nan")
 
     for frame in range(1, n_frames + 1):
@@ -207,7 +269,6 @@ def run_genuine_ternary_openmm_md(
         time_ns = round((frame * steps_per_frame * 2.0) / 1e6, 4)
 
         rmsd_val = kabsch_rmsd(ca_ref_a, p_a[all_ca])
-        # Track Chain A aligned coordinates for genuine per-residue RMSF
         r_a, t_a = kabsch_align(p_a[ca_a_indices], ca_a_ref)
         aligned_ca_a_frames.append(p_a[ca_a_indices] @ r_a + t_a)
 
@@ -216,7 +277,6 @@ def run_genuine_ternary_openmm_md(
         span_a = float(np.linalg.norm(w_com - g_com))
         hb_cnt = count_interface_hbonds(p_a, polar_a, polar_b, polar_l)
 
-        # Evaluate exact single-point OpenMM GBn2 interaction energy every 5th frame (10 exact snapshots/system)
         if frame == 1 or (frame % 5 == 0) or frame == n_frames:
             dg_tern, _ = compute_openmm_gbn2_interaction_energies(
                 system, p_nm, pkg["chain_a_indices"], pkg["chain_b_indices"], pkg["chain_l_indices"]
@@ -234,8 +294,7 @@ def run_genuine_ternary_openmm_md(
             "Trajectory_File": os.path.basename(dcd_path),
         })
 
-    # Compute genuine per-residue CA RMSF on Chain A across production frames
-    arr_a = np.asarray(aligned_ca_a_frames, dtype=np.float64)  # (T, N_res, 3)
+    arr_a = np.asarray(aligned_ca_a_frames, dtype=np.float64)
     mean_a = np.mean(arr_a, axis=0, keepdims=True)
     rmsf_vals = np.sqrt(np.mean(np.sum((arr_a - mean_a) ** 2, axis=2), axis=0))
     rmsf_map = {int(rid): round(float(val), 3) for rid, val in zip(ca_a_resids, rmsf_vals)}
@@ -255,7 +314,7 @@ def main() -> None:
     ap.add_argument("--hpc-explicit-50ns", action="store_true", help="HPC explicit-solvent mode invoked by SLURM")
     ap.add_argument("--system-id", default=None)
     ap.add_argument("--input-pdb", default=None)
-    ap.add_argument("--prod-ns", type=float, default=0.5)
+    ap.add_argument("--prod-ns", type=float, default=0.25)
     ap.add_argument("--out-dir", default=TRAJ_DIR)
     args = ap.parse_args()
 
@@ -282,7 +341,7 @@ def main() -> None:
     dfs: list[pd.DataFrame] = []
     rmsf_store: dict[str, dict[int, float]] = {}
     for sid, pdb_p, smi, sd in jobs:
-        df_sys, rmsf_d = run_genuine_ternary_openmm_md(sid, pdb_p, smi, seed=sd, equil_ps=50.0, prod_ns=args.prod_ns, n_frames=50)
+        df_sys, rmsf_d = run_genuine_ternary_openmm_md(sid, pdb_p, smi, seed=sd, equil_ps=50.0, prod_ns=args.prod_ns, n_frames=25)
         dfs.append(df_sys)
         rmsf_store[sid] = rmsf_d
 

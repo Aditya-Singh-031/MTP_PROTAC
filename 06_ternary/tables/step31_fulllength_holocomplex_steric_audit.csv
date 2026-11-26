@@ -1,9 +1,9 @@
-Pathway,Linker_ID,Linker_Span_A,Description,Clash_Free_Rotational_Cone_Pct,Optimal_Pose_Min_CA_Clearance_A,Full_Length_Steric_Verdict
-Pathway_A_PolyQ,LNK_RIG_25,11.2,Current Top-5 Alkyne (11.2 Å),0.0,1.81,Sterically Crowded in Full-Length
-Pathway_A_PolyQ,LNK_RIG_26,13.5,Extended Rigid Alkyne (13.5 Å),0.0,2.27,Sterically Crowded in Full-Length
-Pathway_A_PolyQ,LNK_RIG_30,16.4,Rigid Dipiperazine Strut (16.4 Å),0.0,2.52,Sterically Crowded in Full-Length
-Pathway_A_PolyQ,LNK_ALK_09,18.0,Extended C11 Spacer (18.0 Å),0.0,2.55,Sterically Crowded in Full-Length
-Pathway_B_LSmAD,LNK_RIG_25,11.2,Current Top-5 Alkyne (11.2 Å),0.0,1.65,Sterically Crowded in Full-Length
-Pathway_B_LSmAD,LNK_RIG_26,13.5,Extended Rigid Alkyne (13.5 Å),0.0,1.6,Sterically Crowded in Full-Length
-Pathway_B_LSmAD,LNK_RIG_30,16.4,Rigid Dipiperazine Strut (16.4 Å),0.0,1.86,Sterically Crowded in Full-Length
-Pathway_B_LSmAD,LNK_ALK_09,18.0,Extended C11 Spacer (18.0 Å),0.0,1.85,Sterically Crowded in Full-Length
+Pathway,Linker_ID,Linker_Span_A,Description,Structured_pLDDT70_ClashFree_Cone_Pct,IDR_pLDDT50_Dynamic_Overlap_Pct,Clash_Free_Rotational_Cone_Pct,Structured_pLDDT70_Max_CA_Clearance_A,Optimal_Pose_Min_CA_Clearance_A,Full_Length_Steric_Verdict
+Pathway_A_PolyQ_45Q_1335aa,LNK_RIG_25,11.2,Compact Rigid Alkyne (11.2 Å),100.0,90.3,9.7,38.43,5.15,Viable vs Structured Domains (Dynamic IDR Flexible)
+Pathway_A_PolyQ_45Q_1335aa,LNK_RIG_26,13.5,Extended Rigid Alkyne (13.5 Å),100.0,72.2,27.8,40.07,7.11,Viable vs Structured Domains (Dynamic IDR Flexible)
+Pathway_A_PolyQ_45Q_1335aa,LNK_RIG_30,16.4,Rigid Dipiperazine Strut (16.4 Å),100.0,69.4,30.6,42.32,9.19,Viable vs Structured Domains (Dynamic IDR Flexible)
+Pathway_A_PolyQ_45Q_1335aa,LNK_ALK_09,18.0,Extended C11 Spacer (18.0 Å),100.0,63.9,36.1,43.79,10.36,Viable vs Structured Domains (Dynamic IDR Flexible)
+Pathway_B_LSmAD_WT_1313aa,LNK_RIG_25,11.2,Compact Rigid Alkyne (11.2 Å),1.4,100.0,0.0,4.19,1.84,Sterically Crowded vs Structured Core
+Pathway_B_LSmAD_WT_1313aa,LNK_RIG_26,13.5,Extended Rigid Alkyne (13.5 Å),5.6,100.0,0.0,4.72,2.3,Sterically Crowded vs Structured Core
+Pathway_B_LSmAD_WT_1313aa,LNK_RIG_30,16.4,Rigid Dipiperazine Strut (16.4 Å),25.0,100.0,0.0,6.58,2.36,Tight vs Structured Core (Extended Linker Preferred)
+Pathway_B_LSmAD_WT_1313aa,LNK_ALK_09,18.0,Extended C11 Spacer (18.0 Å),29.2,100.0,0.0,7.9,2.23,Tight vs Structured Core (Extended Linker Preferred)

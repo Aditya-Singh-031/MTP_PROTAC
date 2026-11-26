@@ -799,9 +799,9 @@ def run_gate3_ternary_sterics_and_pose() -> GateResult:
                 for p in json.load(fh):
                     nums = {int(m) for m in re.findall(r"\d+", str(p.get("Lining_Residues", "")))}
                     cname = str(p.get("Construct", ""))
-                    if "45Q" in cname:
+                    if "ATXN2_Nterm_45Q" in cname:
                         pocket_lining_by_pathway["PathA"] = nums
-                    elif "LSm" in cname:
+                    elif "ATXN2_LSm" in cname:
                         pocket_lining_by_pathway["PathB"] = nums
         except Exception:
             pass
