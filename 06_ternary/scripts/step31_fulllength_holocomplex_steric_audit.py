@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -280,7 +281,7 @@ def open_flexible_idr_flanks_preserving_bonds(
     c_idr = [r for r in all_res if int(r.id[1]) > core_end]
     obs_tree = cKDTree(e3_and_lig_heavy)
 
-    def segment_min_dist(seg_res: list[object]) -> float:
+    def segment_min_dist(seg_res: list[Any]) -> float:
         pts = np.asarray(
             [a.get_coord() for r in seg_res for a in getattr(r, "get_atoms")() if getattr(a, "element", "C") != "H"],
             dtype=np.float64,
@@ -289,7 +290,7 @@ def open_flexible_idr_flanks_preserving_bonds(
             return 999.0
         return float(np.min(obs_tree.query(pts, k=1)[0]))
 
-    def optimize_flank_dihedrals(seg_res: list[object], hinge_resnums: list[int], is_n_term: bool) -> float:
+    def optimize_flank_dihedrals(seg_res: list[Any], hinge_resnums: list[int], is_n_term: bool) -> float:
         if segment_min_dist(seg_res) >= 2.2:
             return segment_min_dist(seg_res)
         for hr in hinge_resnums:
