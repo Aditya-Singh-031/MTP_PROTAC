@@ -1,0 +1,9 @@
+Pathway,Linker_ID,Linker_Span_A,Description,Clash_Free_Rotational_Cone_Pct,Optimal_Pose_Min_CA_Clearance_A,Full_Length_Steric_Verdict
+Pathway_A_PolyQ,LNK_RIG_25,11.2,Current Top-5 Alkyne (11.2 Å),0.0,1.81,Sterically Crowded in Full-Length
+Pathway_A_PolyQ,LNK_RIG_26,13.5,Extended Rigid Alkyne (13.5 Å),0.0,2.27,Sterically Crowded in Full-Length
+Pathway_A_PolyQ,LNK_RIG_30,16.4,Rigid Dipiperazine Strut (16.4 Å),0.0,2.52,Sterically Crowded in Full-Length
+Pathway_A_PolyQ,LNK_ALK_09,18.0,Extended C11 Spacer (18.0 Å),0.0,2.55,Sterically Crowded in Full-Length
+Pathway_B_LSmAD,LNK_RIG_25,11.2,Current Top-5 Alkyne (11.2 Å),0.0,1.65,Sterically Crowded in Full-Length
+Pathway_B_LSmAD,LNK_RIG_26,13.5,Extended Rigid Alkyne (13.5 Å),0.0,1.6,Sterically Crowded in Full-Length
+Pathway_B_LSmAD,LNK_RIG_30,16.4,Rigid Dipiperazine Strut (16.4 Å),0.0,1.86,Sterically Crowded in Full-Length
+Pathway_B_LSmAD,LNK_ALK_09,18.0,Extended C11 Spacer (18.0 Å),0.0,1.85,Sterically Crowded in Full-Length
