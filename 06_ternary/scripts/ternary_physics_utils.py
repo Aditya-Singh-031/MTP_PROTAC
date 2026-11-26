@@ -238,6 +238,11 @@ def find_clash_free_ternary_transform(
       - Distal warhead atoms engage target pocket lining residues (<= 4.2 A for active leads)
     Returns (best_protac_coords, best_R, best_t, stats_dict).
     """
+    from scipy.spatial import cKDTree  # type: ignore[import-untyped]
+
+    poi_tree = cKDTree(poi_heavy_coords)
+    pkt_tree = cKDTree(poi_pocket_lining_coords)
+
     poi_com = np.mean(poi_heavy_coords, axis=0)
     out_dir = poi_pocket_center - poi_com
     norm_o = float(np.linalg.norm(out_dir))
@@ -253,25 +258,23 @@ def find_clash_free_ternary_transform(
         if extra_e3_coords is not None and len(extra_e3_coords) > 0
         else e3_heavy_coords
     )
-    e3_sub = e3_all_coords[::2] if len(e3_all_coords) > 2500 else e3_all_coords
-    poi_sub = poi_heavy_coords[::2] if len(poi_heavy_coords) > 2500 else poi_heavy_coords
+    e3_sub = e3_all_coords[::3] if len(e3_all_coords) > 1200 else e3_all_coords
     e3_com = np.mean(e3_heavy_coords, axis=0)
 
     best_score = -1e12
     best_result: tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64], dict[str, float]] | None = None
 
-    radial_grid = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0] if not is_control else [3.5, 5.5, 7.5, 10.0]
-    tilt_grid_deg = [0.0, 20.0, 40.0, 60.0, 80.0, 100.0]
+    radial_grid = [0.0, 1.5, 3.0, 4.5, 6.0] if not is_control else [3.5, 5.5, 7.5, 10.0]
+    tilt_grid_deg = [0.0, 25.0, 50.0, 75.0, 95.0]
 
-    for lig_0 in seated_confs[:20]:
+    for lig_0 in seated_confs[:16]:
         w_com_0 = np.mean(lig_0[warhead_idxs], axis=0)
-        # Direction from warhead anchor toward CRBN core
         l_axis = e3_com - w_com_0
         l_axis = l_axis / max(1e-6, float(np.linalg.norm(l_axis)))
 
         for tilt_deg in tilt_grid_deg:
             tilt_rad = np.deg2rad(tilt_deg)
-            az_step = 45 if tilt_deg == 0.0 else 30
+            az_step = 60 if tilt_deg == 0.0 else 30
             for az_deg in range(0, 360, az_step):
                 az_rad = np.deg2rad(az_deg)
                 target_axis = (
@@ -280,7 +283,6 @@ def find_clash_free_ternary_transform(
                 )
                 target_axis = target_axis / float(np.linalg.norm(target_axis))
 
-                # Rotation aligning l_axis -> target_axis
                 cross_v = np.cross(l_axis, target_axis)
                 s_val = float(np.linalg.norm(cross_v))
                 c_val = float(np.dot(l_axis, target_axis))
@@ -291,50 +293,55 @@ def find_clash_free_ternary_transform(
 
                 for spin_deg in (0, 60, 120, 180, 240, 300):
                     r_spin = axis_angle_rotation(target_axis, np.deg2rad(spin_deg))
-                    rot_tot = r_align.T @ r_spin.T  # row-vector convention: p @ rot_tot
+                    rot_tot = r_align.T @ r_spin.T
+
+                    # Pre-rotate ligand & subsampled E3 once per spin (shared across radial_grid!)
+                    lig_rot = lig_0 @ rot_tot
+                    w_com_rot = w_com_0 @ rot_tot
+                    e3_sub_rot = e3_sub @ rot_tot
 
                     for rad_off in radial_grid:
                         anchor = poi_pocket_center + target_axis * rad_off
-                        tran_tot = anchor - w_com_0 @ rot_tot
+                        tran_tot = anchor - w_com_rot
 
-                        lig_t = lig_0 @ rot_tot + tran_tot
-                        # Quick check: warhead engagement with pocket lining (active leads)
-                        d_w_pkt, _, _ = min_dist_and_clashes(lig_t[warhead_idxs], poi_pocket_lining_coords)
+                        lig_t = lig_rot + tran_tot
+                        # Fast C++ KDTree warhead-to-pocket-lining distance check
+                        d_w_pkt = float(np.min(pkt_tree.query(lig_t[warhead_idxs], k=1)[0]))
                         if (not is_control) and d_w_pkt > 4.3:
                             continue
 
-                        # Fast subsampled clash screen
-                        d_al_fast, c15_al_f, _ = min_dist_and_clashes(lig_t, poi_sub)
-                        if c15_al_f > 0:
-                            continue
-                        e3_t_sub = e3_sub @ rot_tot + tran_tot
-                        d_ab_fast, c15_ab_f, _ = min_dist_and_clashes(e3_t_sub, poi_sub)
-                        if c15_ab_f > 0:
+                        # Fast C++ KDTree clash checks (<1.55 A instant reject)
+                        d_al_arr = poi_tree.query(lig_t, k=1)[0]
+                        d_al = float(np.min(d_al_arr))
+                        if d_al < 1.60:
                             continue
 
-                        # Exact full-atom clash verification
-                        d_al, c15_al, c20_al = min_dist_and_clashes(lig_t, poi_heavy_coords)
-                        if c15_al > 0:
+                        e3_t_sub = e3_sub_rot + tran_tot
+                        d_ab_sub = float(np.min(poi_tree.query(e3_t_sub, k=1)[0]))
+                        if d_ab_sub < 1.60:
                             continue
+
+                        # Exact full-atom KDTree check for surviving candidates
                         e3_t_full = e3_all_coords @ rot_tot + tran_tot
-                        d_ab, c15_ab, c20_ab = min_dist_and_clashes(e3_t_full, poi_heavy_coords)
-                        if c15_ab > 0:
+                        d_ab_arr = poi_tree.query(e3_t_full, k=1)[0]
+                        d_ab = float(np.min(d_ab_arr))
+                        if d_ab < 1.65:
                             continue
 
-                        # Score pose: strongly prefer 0 contacts < 2.0 A, tight pocket engagement, productive 3-5.5 A PPI
+                        c20_al = int(np.sum(d_al_arr < 2.0))
+                        c20_ab = int(np.sum(d_ab_arr < 2.0))
+
+                        # Count productive 2.0-5.5 A CRBN<->POI contacts via C++ KDTree
                         e3_crbn_t = e3_heavy_coords @ rot_tot + tran_tot
-                        dmat_blk = 0
-                        for i in range(0, len(e3_crbn_t), 400):
-                            diff = e3_crbn_t[i : i + 400, None, :] - poi_heavy_coords[None, :, :]
-                            d2 = np.sum(diff * diff, axis=2)
-                            dmat_blk += int(np.sum((d2 >= 4.0) & (d2 <= 30.25)))
+                        d_crbn = poi_tree.query(e3_crbn_t, k=1)[0]
+                        n_close_atoms = int(np.sum((d_crbn >= 2.0) & (d_crbn <= 5.5)))
 
                         pose_score = (
                             -50.0 * (c20_al + c20_ab)
                             + min(d_ab, 3.2) * 12.0
                             + min(d_al, 2.8) * 10.0
                             - d_w_pkt * 4.5
-                            + (0.12 * min(dmat_blk, 250) if not is_control else -0.05 * dmat_blk)
+                            + (0.35 * min(n_close_atoms, 120) if not is_control else -0.10 * n_close_atoms)
                         )
                         if pose_score > best_score:
                             best_score = pose_score
@@ -348,7 +355,7 @@ def find_clash_free_ternary_transform(
                                     "c20_ab": float(c20_ab),
                                     "c20_al": float(c20_al),
                                     "d_w_pkt": d_w_pkt,
-                                    "ppi_contacts_5_5A": float(dmat_blk),
+                                    "ppi_contacts_5_5A": float(n_close_atoms),
                                 },
                             )
 
