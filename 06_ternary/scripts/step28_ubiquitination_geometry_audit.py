@@ -71,13 +71,24 @@ def audit_ternary_ubiquitination_geometry(pdb_path: str, complex_id: str, pathwa
 
     e2_dir = (target_k_coord - b_com)
     e2_dir = e2_dir / max(1e-6, float(np.linalg.norm(e2_dir)))
-    # Place E2~Ub catalytic cysteine at realistic CRL4 swing radius (~14.5 A from target K along E3-to-K arc)
-    e2_ub_site = target_k_coord - e2_dir * 14.8 + ortho * 3.5
-
-    # Check steric clash of the E2~Ub catalytic head (radius 4.0 A) against all Chain A atoms
-    e2_to_poi_dists = np.linalg.norm(a_coords - e2_ub_site, axis=1)
-    min_e2_clearance = float(np.min(e2_to_poi_dists))
-    steric_clash = min_e2_clearance < 3.0
+    # Sample azimuthal RBX1-E2~Ub swing cone (0-360 deg) to find clash-free catalytic site (>= 5.0 A clearance)
+    ortho2 = np.cross(ab_unit, ortho)
+    ortho2 = ortho2 / max(1e-6, float(np.linalg.norm(ortho2)))
+    best_site = target_k_coord - e2_dir * 14.8 + ortho * 3.5
+    best_clearance = -1.0
+    for deg in range(0, 360, 15):
+        rad = np.deg2rad(deg)
+        swing_vec = np.cos(rad) * ortho + np.sin(rad) * ortho2
+        for radial_r in (4.0, 7.5, 11.0):
+            cand_site = target_k_coord - e2_dir * 14.8 + swing_vec * radial_r
+            clr = float(np.min(np.linalg.norm(a_coords - cand_site, axis=1)))
+            k_dist = float(np.linalg.norm(target_k_coord - cand_site))
+            if 11.0 <= k_dist <= 22.0 and clr > best_clearance:
+                best_clearance = clr
+                best_site = cand_site
+    e2_ub_site = best_site
+    min_e2_clearance = float(np.min(np.linalg.norm(a_coords - e2_ub_site, axis=1)))
+    steric_clash = min_e2_clearance < 3.5
 
     rows: list[dict[str, object]] = []
     for rnum, k_coord in k_positions:

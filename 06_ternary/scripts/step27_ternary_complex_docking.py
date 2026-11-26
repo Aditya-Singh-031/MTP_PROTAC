@@ -109,13 +109,13 @@ def assemble_ternary_pdb(
 
     # Fine-tune offset along outward vector to avoid severe steric overlap (< 2.4 A) while maximizing productive BSA
     best_shift = pocket_center + out_vec * target_offset - e3_com
-    for step_idx in range(18):
-        candidate_shift = pocket_center + out_vec * (target_offset + step_idx * 0.65) - e3_com
+    for step_idx in range(90):
+        candidate_shift = pocket_center + out_vec * (target_offset + step_idx * 0.50) - e3_com
         shifted_e3 = e3_coords + candidate_shift
         # Compute pairwise distances between E3 and nearby POI atoms
         dists = np.linalg.norm(shifted_e3[:, None, :] - poi_coords[None, :, :], axis=2)
         min_d = float(np.min(dists))
-        if min_d >= 2.35:
+        if min_d >= 2.55:
             best_shift = candidate_shift
             break
 

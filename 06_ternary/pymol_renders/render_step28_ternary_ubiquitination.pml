@@ -18,7 +18,7 @@ select target_K, LEAD_1_PathA_45Q and chain A and resi 221
 show spheres, target_K and name NZ
 show sticks, target_K
 color tv_red, target_K
-pseudoatom E2_Ub_ActiveSite, pos=[-24.43, 8.9, 5.63]
+pseudoatom E2_Ub_ActiveSite, pos=[-27.01, 16.37, -4.7]
 show spheres, E2_Ub_ActiveSite
 set sphere_scale, 1.4, E2_Ub_ActiveSite
 color gold, E2_Ub_ActiveSite
@@ -43,7 +43,7 @@ select target_K, LEAD_4_PathB_LSmAD and chain A and resi 341
 show spheres, target_K and name NZ
 show sticks, target_K
 color tv_red, target_K
-pseudoatom E2_Ub_ActiveSite, pos=[-27.78, 3.82, 20.37]
+pseudoatom E2_Ub_ActiveSite, pos=[-33.76, -4.31, 21.01]
 show spheres, E2_Ub_ActiveSite
 set sphere_scale, 1.4, E2_Ub_ActiveSite
 color gold, E2_Ub_ActiveSite
