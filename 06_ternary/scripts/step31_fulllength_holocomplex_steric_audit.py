@@ -465,7 +465,43 @@ def export_verified_holocomplex_pdb(
     return stats
 
 
+def render_step31_plot(df_res: pd.DataFrame, out_png: str) -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.8, 5.2), dpi=300)
+    sub_a = df_res[df_res["Pathway"].str.contains("Pathway_A")]
+    sub_b = df_res[df_res["Pathway"].str.contains("Pathway_B")]
+
+    ax1.plot(sub_a["Linker_Span_A"], sub_a["Structured_pLDDT70_ClashFree_Cone_Pct"], marker="o", lw=2.4, color="#e31a1c", label="Pathway A (45Q) vs Structured Core (pLDDT >= 70)")
+    ax1.plot(sub_b["Linker_Span_A"], sub_b["Structured_pLDDT70_ClashFree_Cone_Pct"], marker="s", lw=2.4, color="#1f78b4", label="Pathway B (LSm-AD) vs Structured Core (pLDDT >= 70)")
+    ax1.axhline(50.0, color="darkgreen", linestyle="--", lw=1.0, label="Open Structured Approach Cone (50%)")
+    ax1.set_title("A. Hard Steric Accessibility vs.\nHigh-Confidence Folded Domains (pLDDT >= 70)", fontsize=10.2, fontweight="bold", pad=8)
+    ax1.set_xlabel("Rigid Linker End-to-End Span (Å)", fontweight="bold")
+    ax1.set_ylabel("Clash-Free Approach Cone (%)", fontweight="bold")
+    ax1.set_ylim(-3, 108)
+    ax1.legend(loc="best", fontsize=8)
+    ax1.grid(alpha=0.25)
+
+    ax2.plot(sub_a["Linker_Span_A"], sub_a["IDR_pLDDT50_Dynamic_Overlap_Pct"], marker="o", lw=2.2, linestyle="--", color="#e31a1c", label="Pathway A Static IDR Overlap (pLDDT < 50)")
+    ax2.plot(sub_b["Linker_Span_A"], sub_b["IDR_pLDDT50_Dynamic_Overlap_Pct"], marker="s", lw=2.2, linestyle="--", color="#1f78b4", label="Pathway B Static IDR Overlap (pLDDT < 50)")
+    ax2.set_title("B. Low-Confidence Flexible IDR\nOverlap Penalty (pLDDT < 50)", fontsize=10.2, fontweight="bold", pad=8)
+    ax2.set_xlabel("Rigid Linker End-to-End Span (Å)", fontweight="bold")
+    ax2.set_ylabel("Static Snapshot IDR Overlap (%) [Dynamic in Solution]", fontweight="bold")
+    ax2.set_ylim(-3, 108)
+    ax2.legend(loc="best", fontsize=8)
+    ax2.grid(alpha=0.25)
+
+    fig.tight_layout(w_pad=2.4, pad=1.2)
+    fig.savefig(out_png, dpi=300)
+    plt.close("all")
+
+
 def main() -> None:
+    out_csv = os.path.join(TABLE_DIR, "step31_fulllength_holocomplex_steric_audit.csv")
+    out_png = os.path.join(PLOT_DIR, "step31_fulllength_holocomplex_steric_audit.png")
+    if "--replot-only" in sys.argv and os.path.exists(out_csv):
+        render_step31_plot(pd.read_csv(out_csv), out_png)
+        print(f"[+] Re-exported 300 DPI Step 31 figure -> {out_png}")
+        return
+
     print("[*] Building physical full-length 1,335-aa SCA2 45Q ATXN2 & loading full CRBN (Chain B) + DDB1 (Chain A)...")
     # Clear stale pre-audit holocomplex PDBs (which had BRD4 Chain C and RN6!)
     for old_f in os.listdir(HOLO_DIR):
@@ -552,32 +588,7 @@ def main() -> None:
     print(f"    1) {os.path.basename(pdb_pa_out)} (minAB={s_pa['min_ab']:.2f} A, minAL={s_pa['min_al']:.2f} A, wPkt={s_pa['d_w_pkt']:.2f} A)")
     print(f"    2) {os.path.basename(pdb_pb_out)} (minAB={s_pb['min_ab']:.2f} A, minAL={s_pb['min_al']:.2f} A, wPkt={s_pb['d_w_pkt']:.2f} A)")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 5.2), dpi=300)
-    sub_a = df_res[df_res["Pathway"].str.contains("Pathway_A")]
-    sub_b = df_res[df_res["Pathway"].str.contains("Pathway_B")]
-
-    ax1.plot(sub_a["Linker_Span_A"], sub_a["Structured_pLDDT70_ClashFree_Cone_Pct"], marker="o", lw=2.4, color="#e31a1c", label="Pathway A (45Q) vs Structured Core (pLDDT >= 70)")
-    ax1.plot(sub_b["Linker_Span_A"], sub_b["Structured_pLDDT70_ClashFree_Cone_Pct"], marker="s", lw=2.4, color="#1f78b4", label="Pathway B (LSm-AD) vs Structured Core (pLDDT >= 70)")
-    ax1.axhline(50.0, color="darkgreen", linestyle="--", lw=1.0, label="Open Structured Approach Cone (50%)")
-    ax1.set_title("A. Hard Steric Accessibility vs. High-Confidence Folded Domains (pLDDT >= 70)", fontweight="bold")
-    ax1.set_xlabel("Rigid Linker End-to-End Span (Å)")
-    ax1.set_ylabel("Clash-Free Approach Cone (%)")
-    ax1.set_ylim(-3, 108)
-    ax1.legend(loc="best", fontsize=8)
-    ax1.grid(alpha=0.25)
-
-    ax2.plot(sub_a["Linker_Span_A"], sub_a["IDR_pLDDT50_Dynamic_Overlap_Pct"], marker="o", lw=2.2, linestyle="--", color="#e31a1c", label="Pathway A Static IDR Overlap (pLDDT < 50)")
-    ax2.plot(sub_b["Linker_Span_A"], sub_b["IDR_pLDDT50_Dynamic_Overlap_Pct"], marker="s", lw=2.2, linestyle="--", color="#1f78b4", label="Pathway B Static IDR Overlap (pLDDT < 50)")
-    ax2.set_title("B. Low-Confidence Flexible IDR Overlap Penalty (pLDDT < 50)", fontweight="bold")
-    ax2.set_xlabel("Rigid Linker End-to-End Span (Å)")
-    ax2.set_ylabel("Static Snapshot IDR Overlap (%) [Dynamic in Solution]")
-    ax2.set_ylim(-3, 108)
-    ax2.legend(loc="best", fontsize=8)
-    ax2.grid(alpha=0.25)
-
-    plt.tight_layout()
-    plt.savefig(os.path.join(PLOT_DIR, "step31_fulllength_holocomplex_steric_audit.png"))
-    plt.close("all")
+    render_step31_plot(df_res, out_png)
 
 
 if __name__ == "__main__":

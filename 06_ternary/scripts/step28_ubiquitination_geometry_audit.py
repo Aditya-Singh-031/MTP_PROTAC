@@ -266,27 +266,93 @@ def main() -> None:
     ax.axhspan(10.0, 25.0, color="#1b9e77", alpha=0.18, label="Direct Immediate Transfer Window (10-25 Å)")
     cids = df_active["Complex_ID"].tolist()
     x_map = {c: i for i, c in enumerate(cids)}
+    key_pathb_lysines = {"K295", "K320", "K331", "K349", "K470"}
+
+    def stagger_y_positions(y_vals: list[float], min_gap: float = 5.4, y_lo: float = 11.0, y_hi: float = 103.0) -> list[float]:
+        if not y_vals:
+            return []
+        pos = [float(np.clip(v, y_lo, y_hi)) for v in y_vals]
+        for _ in range(40):
+            moved = False
+            for idx in range(1, len(pos)):
+                overlap = min_gap - (pos[idx] - pos[idx - 1])
+                if overlap > 1e-3:
+                    pos[idx - 1] = max(y_lo, pos[idx - 1] - 0.5 * overlap)
+                    pos[idx] = min(y_hi, pos[idx - 1] + min_gap)
+                    moved = True
+            for idx in range(len(pos) - 2, -1, -1):
+                overlap = min_gap - (pos[idx + 1] - pos[idx])
+                if overlap > 1e-3:
+                    pos[idx + 1] = min(y_hi, pos[idx + 1] + 0.5 * overlap)
+                    pos[idx] = max(y_lo, pos[idx + 1] - min_gap)
+                    moved = True
+            if not moved:
+                break
+        return pos
+
     for cid in cids:
-        sub = df_ub[df_ub["Complex_ID"] == cid]
+        sub = df_ub[df_ub["Complex_ID"] == cid].sort_values("E2_Ub_to_Lysine_NZ_Dist_A")
         in_z = sub[sub["Inside_CRL4_10_65A_Sweep_Zone"] == True]
         out_z = sub[sub["Inside_CRL4_10_65A_Sweep_Zone"] == False]
         xi = x_map[cid]
         ax.scatter(np.full(len(out_z), xi), out_z["E2_Ub_to_Lysine_NZ_Dist_A"], color="#999999", s=45, alpha=0.65)
         ax.scatter(np.full(len(in_z), xi), in_z["E2_Ub_to_Lysine_NZ_Dist_A"], color="#e31a1c", marker="D", s=80, zorder=5)
-        for _, kr in in_z.nsmallest(3, "E2_Ub_to_Lysine_NZ_Dist_A").iterrows():
-            ax.annotate(
-                f"{kr['Lysine_WT_ID']} ({kr['E2_Ub_to_Lysine_NZ_Dist_A']}Å)",
-                (xi + 0.08, float(kr["E2_Ub_to_Lysine_NZ_Dist_A"])),
-                fontsize=7.5,
-                fontweight="bold",
-            )
+
+        top_in = in_z.nsmallest(4, "E2_Ub_to_Lysine_NZ_Dist_A")
+        extra_key = sub[sub["Lysine_WT_ID"].isin(key_pathb_lysines)] if "PathB" in cid else sub.iloc[0:0]
+        lbl_df = pd.concat([top_in, extra_key]).drop_duplicates(subset=["Lysine_WT_ID"]).sort_values("E2_Ub_to_Lysine_NZ_Dist_A")
+
+        if len(lbl_df) <= 2:
+            for _, kr in lbl_df.iterrows():
+                yv = float(kr["E2_Ub_to_Lysine_NZ_Dist_A"])
+                ax.annotate(
+                    f"{kr['Lysine_WT_ID']} ({yv:.1f}Å)",
+                    xy=(xi, yv),
+                    xytext=(xi + 0.09, yv),
+                    va="center",
+                    ha="left",
+                    fontsize=7.5,
+                    fontweight="bold",
+                )
+        else:
+            # Alternate left and right around xi, starting on left for the rightmost column to preserve margin
+            start_left = (xi == len(cids) - 1)
+            left_rows: list[tuple[str, float]] = []
+            right_rows: list[tuple[str, float]] = []
+            for k_idx, (_, kr) in enumerate(lbl_df.iterrows()):
+                item = (str(kr["Lysine_WT_ID"]), float(kr["E2_Ub_to_Lysine_NZ_Dist_A"]))
+                go_left = (k_idx % 2 == 0) if start_left else (k_idx % 2 == 1)
+                if go_left:
+                    left_rows.append(item)
+                else:
+                    right_rows.append(item)
+
+            for side_sign, side_rows, ha_align in [
+                (-1.0, left_rows, "right"),
+                (1.0, right_rows, "left"),
+            ]:
+                y_adj = stagger_y_positions([yv for _, yv in side_rows], min_gap=5.5, y_lo=11.0, y_hi=102.0)
+                for (kid, y_orig), y_txt in zip(side_rows, y_adj):
+                    ax.annotate(
+                        f"{kid} ({y_orig:.1f}Å)",
+                        xy=(xi + side_sign * 0.03, y_orig),
+                        xytext=(xi + side_sign * 0.16, y_txt),
+                        va="center",
+                        ha=ha_align,
+                        fontsize=7.3,
+                        fontweight="bold",
+                        arrowprops={"arrowstyle": "-", "color": "#555555", "lw": 0.75, "shrinkA": 1, "shrinkB": 2},
+                    )
+
+    ax.set_xlim(-0.42, len(cids) - 1 + 0.66)
+    ax.set_ylim(5.0, 110.0)
     ax.set_xticks(range(len(cids)))
     ax.set_xticklabels(cids, fontweight="bold")
     ax.set_ylabel("3D Distance: Crystallographic 2HYE-Anchored E2~Ub to ATXN2 Lys NZ (Å)")
     ax.set_title("Step 28: Physical CRL4-DDB1-CUL4A-RBX1-E2 Ubiquitination Geometry Audit", fontweight="bold")
-    ax.legend(loc="upper right", fontsize=8)
-    plt.tight_layout()
-    plt.savefig(os.path.join(PLOT_DIR, "step28_ubiquitination_geometry_audit.png"))
+    ax.legend(loc="upper left", fontsize=8)
+    fig.tight_layout(pad=1.1)
+    fig.savefig(os.path.join(PLOT_DIR, "step28_ubiquitination_geometry_audit.png"), dpi=300)
     plt.close("all")
 
 

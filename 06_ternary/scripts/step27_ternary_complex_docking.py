@@ -60,7 +60,43 @@ class TernaryJobSpec(NamedTuple):
     seed: int
 
 
+def render_step27_plot(df_out: pd.DataFrame, out_png: str) -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, 5.4), dpi=300)
+    colors = ["#e31a1c", "#fb6a4a", "#fcae91", "#1f78b4", "#6baed6", "#7f7f7f", "#bdbdbd"]
+    bars1 = ax1.bar(df_out["Complex_ID"], df_out["Total_Ternary_BSA_A2"], color=colors, width=0.58)
+    ax1.set_title("A. Physical 3-Body Shrake-Rupley\nTotal Ternary BSA (Zero Offsets)", fontsize=10.5, fontweight="bold", pad=10)
+    ax1.set_ylabel("Total Ternary BSA (Å²)", fontweight="bold")
+    ax1.set_ylim(0, max(1140.0, float(df_out["Total_Ternary_BSA_A2"].max()) * 1.13))
+    ax1.tick_params(axis="x", rotation=28, labelsize=8.5)
+    for lbl in ax1.get_xticklabels():
+        lbl.set_horizontalalignment("right")
+    for b, v in zip(bars1, df_out["Total_Ternary_BSA_A2"]):
+        ax1.text(b.get_x() + b.get_width() / 2.0, float(v) + 16.0, f"{v:.0f}", ha="center", va="bottom", fontsize=8, fontweight="bold")
+
+    bars2 = ax2.bar(df_out["Complex_ID"], df_out["OpenMM_Ternary_GBn2_kcal_mol"], color=colors, width=0.58)
+    ax2.axhline(0.0, color="black", lw=0.8)
+    ax2.set_title("B. OpenMM 8.6 (amber14 + OpenFF-2.1.0 + GBn2)\nTernary Interaction Energy", fontsize=10.5, fontweight="bold", pad=10)
+    ax2.set_ylabel("GBn2 ΔE_ternary (kcal/mol) [More Negative = Stronger]", fontweight="bold")
+    ax2.set_ylim(min(-90.0, float(df_out["OpenMM_Ternary_GBn2_kcal_mol"].min()) * 1.13), 5.0)
+    ax2.tick_params(axis="x", rotation=28, labelsize=8.5)
+    for lbl in ax2.get_xticklabels():
+        lbl.set_horizontalalignment("right")
+    for b, v in zip(bars2, df_out["OpenMM_Ternary_GBn2_kcal_mol"]):
+        ax2.text(b.get_x() + b.get_width() / 2.0, float(v) - 1.8, f"{v:.1f}", ha="center", va="top", fontsize=8, fontweight="bold")
+
+    fig.tight_layout(w_pad=2.5, pad=1.3)
+    fig.savefig(out_png, dpi=300)
+    plt.close("all")
+
+
 def main() -> None:
+    out_csv = os.path.join(TABLE_DIR, "step27_ternary_complex_metrics.csv")
+    out_png = os.path.join(PLOT_DIR, "step27_ternary_bsa_cooperativity.png")
+    if "--replot-only" in sys.argv and os.path.exists(out_csv):
+        render_step27_plot(pd.read_csv(out_csv), out_png)
+        print(f"[+] Re-exported 300 DPI Step 27 figure -> {out_png}")
+        return
+
     df_top5 = pd.read_csv(TOP5_CSV)
     df_kd = pd.read_csv(KD_CSV).set_index("Warhead_ID").to_dict(orient="index")
 
@@ -165,30 +201,9 @@ def main() -> None:
         )
 
     df_out = pd.DataFrame(rows)
-    out_csv = os.path.join(TABLE_DIR, "step27_ternary_complex_metrics.csv")
     df_out.to_csv(out_csv, index=False)
     print(f"[+] Saved authentic Step 27 Ternary Metrics Table -> {out_csv}")
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=300)
-    colors = ["#e31a1c", "#fb6a4a", "#fcae91", "#1f78b4", "#6baed6", "#7f7f7f", "#bdbdbd"]
-    bars1 = ax1.bar(df_out["Complex_ID"], df_out["Total_Ternary_BSA_A2"], color=colors, width=0.58)
-    ax1.set_title("A. Physical 3-Body Shrake-Rupley Total Ternary BSA (Zero Offsets)", fontweight="bold")
-    ax1.set_ylabel("Total Ternary BSA (Å²)")
-    ax1.tick_params(axis="x", rotation=30, labelsize=8.5)
-    for b, v in zip(bars1, df_out["Total_Ternary_BSA_A2"]):
-        ax1.text(b.get_x() + b.get_width() / 2.0, float(v) + 12.0, f"{v:.0f}", ha="center", fontsize=8, fontweight="bold")
-
-    bars2 = ax2.bar(df_out["Complex_ID"], df_out["OpenMM_Ternary_GBn2_kcal_mol"], color=colors, width=0.58)
-    ax2.axhline(0.0, color="black", lw=0.8)
-    ax2.set_title("B. OpenMM 8.6 (amber14 + OpenFF-2.1.0 + GBn2) Ternary Interaction Energy", fontweight="bold")
-    ax2.set_ylabel("GBn2 ΔE_ternary (kcal/mol) [More Negative = Stronger]")
-    ax2.tick_params(axis="x", rotation=30, labelsize=8.5)
-    for b, v in zip(bars2, df_out["OpenMM_Ternary_GBn2_kcal_mol"]):
-        ax2.text(b.get_x() + b.get_width() / 2.0, float(v) - 3.5, f"{v:.1f}", ha="center", fontsize=8, fontweight="bold")
-
-    plt.tight_layout()
-    plt.savefig(os.path.join(PLOT_DIR, "step27_ternary_bsa_cooperativity.png"))
-    plt.close("all")
+    render_step27_plot(df_out, out_png)
 
 
 if __name__ == "__main__":

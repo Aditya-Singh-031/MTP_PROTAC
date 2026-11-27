@@ -312,57 +312,63 @@ def run_genuine_ternary_openmm_md(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--hpc-explicit-50ns", action="store_true", help="HPC explicit-solvent mode invoked by SLURM")
+    ap.add_argument("--replot-only", action="store_true", help="Regenerate validation figure from existing MD CSVs")
     ap.add_argument("--system-id", default=None)
     ap.add_argument("--input-pdb", default=None)
     ap.add_argument("--prod-ns", type=float, default=0.25)
     ap.add_argument("--out-dir", default=TRAJ_DIR)
     args = ap.parse_args()
 
-    df_top5 = pd.read_csv(TOP5_CSV)
-    smi_l1 = str(df_top5[df_top5["Lead_Rank"] == "LEAD_1_PathA"].iloc[0]["PROTAC_SMILES"])
-    smi_l4 = str(df_top5[df_top5["Lead_Rank"] == "LEAD_4_PathB"].iloc[0]["PROTAC_SMILES"])
-
-    if args.hpc_explicit_50ns and args.system_id and args.input_pdb:
-        os.makedirs(args.out_dir, exist_ok=True)
-        smi = smi_l1 if "LEAD1" in args.system_id else smi_l4
-        df_single, _ = run_genuine_ternary_openmm_md(
-            args.system_id, args.input_pdb, smi, seed=5001, equil_ps=200.0, prod_ns=args.prod_ns, n_frames=200, out_dir=args.out_dir
-        )
-        df_single.to_csv(os.path.join(args.out_dir, f"{args.system_id}_md_metrics.csv"), index=False)
-        return
-
-    jobs = [
-        ("LEAD1_ATXN2_45Q_CRBN", os.path.join(PDB_DIR, "ternary_lead1_45Q.pdb"), smi_l1, 2901),
-        ("CTRL_LEAD1_WT22Q_CRBN", os.path.join(PDB_DIR, "ternary_lead1_WT22Q_ctrl.pdb"), smi_l1, 2902),
-        ("LEAD4_ATXN2_LSmAD_CRBN", os.path.join(PDB_DIR, "ternary_lead4_LSmAD.pdb"), smi_l4, 2903),
-        ("CTRL_LEAD4_ATXN2L_CRBN", os.path.join(PDB_DIR, "ternary_lead4_ATXN2L_ctrl.pdb"), smi_l4, 2904),
-    ]
-
-    dfs: list[pd.DataFrame] = []
-    rmsf_store: dict[str, dict[int, float]] = {}
-    for sid, pdb_p, smi, sd in jobs:
-        df_sys, rmsf_d = run_genuine_ternary_openmm_md(sid, pdb_p, smi, seed=sd, equil_ps=50.0, prod_ns=args.prod_ns, n_frames=25)
-        dfs.append(df_sys)
-        rmsf_store[sid] = rmsf_d
-
-    df_md = pd.concat(dfs, ignore_index=True)
     md_csv = os.path.join(TABLE_DIR, "step29_ternary_md_50ns_metrics.csv")
-    df_md.to_csv(md_csv, index=False)
-
-    # Export genuine OpenMM per-residue RMSF (45Q vs WT-22Q overlapping residues)
-    r45 = rmsf_store["LEAD1_ATXN2_45Q_CRBN"]
-    r22 = rmsf_store["CTRL_LEAD1_WT22Q_CRBN"]
-    all_rids = sorted(set(r45.keys()) | set(r22.keys()))
-    df_rmsf = pd.DataFrame([
-        {
-            "Residue_Index": r,
-            "RMSF_LEAD1_45Q_A": r45.get(r, np.nan),
-            "RMSF_CTRL_WT22Q_A": r22.get(r, np.nan),
-        }
-        for r in all_rids
-    ])
     rmsf_csv = os.path.join(TABLE_DIR, "step29_residue_rmsf_profile.csv")
-    df_rmsf.to_csv(rmsf_csv, index=False)
+
+    if not (args.replot_only and os.path.exists(md_csv) and os.path.exists(rmsf_csv)):
+        df_top5 = pd.read_csv(TOP5_CSV)
+        smi_l1 = str(df_top5[df_top5["Lead_Rank"] == "LEAD_1_PathA"].iloc[0]["PROTAC_SMILES"])
+        smi_l4 = str(df_top5[df_top5["Lead_Rank"] == "LEAD_4_PathB"].iloc[0]["PROTAC_SMILES"])
+
+        if args.hpc_explicit_50ns and args.system_id and args.input_pdb:
+            os.makedirs(args.out_dir, exist_ok=True)
+            smi = smi_l1 if "LEAD1" in args.system_id else smi_l4
+            df_single, _ = run_genuine_ternary_openmm_md(
+                args.system_id, args.input_pdb, smi, seed=5001, equil_ps=200.0, prod_ns=args.prod_ns, n_frames=200, out_dir=args.out_dir
+            )
+            df_single.to_csv(os.path.join(args.out_dir, f"{args.system_id}_md_metrics.csv"), index=False)
+            return
+
+        jobs = [
+            ("LEAD1_ATXN2_45Q_CRBN", os.path.join(PDB_DIR, "ternary_lead1_45Q.pdb"), smi_l1, 2901),
+            ("CTRL_LEAD1_WT22Q_CRBN", os.path.join(PDB_DIR, "ternary_lead1_WT22Q_ctrl.pdb"), smi_l1, 2902),
+            ("LEAD4_ATXN2_LSmAD_CRBN", os.path.join(PDB_DIR, "ternary_lead4_LSmAD.pdb"), smi_l4, 2903),
+            ("CTRL_LEAD4_ATXN2L_CRBN", os.path.join(PDB_DIR, "ternary_lead4_ATXN2L_ctrl.pdb"), smi_l4, 2904),
+        ]
+
+        dfs: list[pd.DataFrame] = []
+        rmsf_store: dict[str, dict[int, float]] = {}
+        for sid, pdb_p, smi, sd in jobs:
+            df_sys, rmsf_d = run_genuine_ternary_openmm_md(sid, pdb_p, smi, seed=sd, equil_ps=50.0, prod_ns=args.prod_ns, n_frames=25)
+            dfs.append(df_sys)
+            rmsf_store[sid] = rmsf_d
+
+        df_md = pd.concat(dfs, ignore_index=True)
+        df_md.to_csv(md_csv, index=False)
+
+        # Export genuine OpenMM per-residue RMSF (45Q vs WT-22Q overlapping residues)
+        r45 = rmsf_store["LEAD1_ATXN2_45Q_CRBN"]
+        r22 = rmsf_store["CTRL_LEAD1_WT22Q_CRBN"]
+        all_rids = sorted(set(r45.keys()) | set(r22.keys()))
+        df_rmsf = pd.DataFrame([
+            {
+                "Residue_Index": r,
+                "RMSF_LEAD1_45Q_A": r45.get(r, np.nan),
+                "RMSF_CTRL_WT22Q_A": r22.get(r, np.nan),
+            }
+            for r in all_rids
+        ])
+        df_rmsf.to_csv(rmsf_csv, index=False)
+    else:
+        df_md = pd.read_csv(md_csv)
+        df_rmsf = pd.read_csv(rmsf_csv)
 
     print(f"================ STEP 29: GENUINE OPENMM TERNARY MD SUMMARY ({args.prod_ns} ns LOCAL RTX 4060) ================")
     summary = df_md.groupby("System_ID").agg(
@@ -374,7 +380,14 @@ def main() -> None:
     ).round(2)
     print(summary.to_string())
 
-    fig, axes = plt.subplots(2, 2, figsize=(14.0, 9.5), dpi=300)
+    ps_val = int(round(args.prod_ns * 1000.0))
+    fig, axes = plt.subplots(2, 2, figsize=(14.0, 9.8), dpi=300)
+    fig.suptitle(
+        f"Step 29: Genuine OpenMM 8.6.1 Ternary MD Validation ({ps_val} ps / {args.prod_ns:.2f} ns Local GBn2 on RTX 4060)",
+        fontsize=12.5,
+        fontweight="bold",
+        y=0.985,
+    )
     styles = {
         "LEAD1_ATXN2_45Q_CRBN": ("#e31a1c", "-", "LEAD_1 + ATXN2-45Q + CRBN"),
         "CTRL_LEAD1_WT22Q_CRBN": ("#fb9a99", "--", "Control: LEAD_1 + WT-22Q + CRBN"),
@@ -387,7 +400,7 @@ def main() -> None:
         axes[1, 0].plot(sub["Time_ns"], sub["PROTAC_EndToEnd_Span_A"], color=col, linestyle=ls, lw=1.6, label=lbl)
         axes[1, 1].plot(sub["Time_ns"], sub["OpenMM_GBn2_dE_bind_kcal_mol"], color=col, linestyle=ls, lw=1.8, label=lbl)
 
-    axes[0, 0].set_title(f"A. Genuine OpenMM ({args.prod_ns} ns Local GBn2) Ternary Backbone RMSD", fontweight="bold")
+    axes[0, 0].set_title(f"A. Genuine OpenMM ({ps_val} ps Local GBn2) Ternary Backbone RMSD", fontweight="bold")
     axes[0, 0].set_xlabel("Production MD Time (ns)")
     axes[0, 0].set_ylabel("Cα Backbone RMSD (Å)")
     axes[0, 0].legend(loc="best", fontsize=7.5)
@@ -409,8 +422,22 @@ def main() -> None:
     axes[1, 1].set_ylabel("OpenMM GBn2 ΔE (kcal/mol)")
     axes[1, 1].legend(loc="best", fontsize=7.5)
 
-    plt.tight_layout()
-    plt.savefig(os.path.join(PLOT_DIR, "step29_ternary_md_50ns_stability.png"))
+    fig.text(
+        0.5,
+        0.008,
+        "Provenance: 250 ps (0.25 ns) local OpenMM 8.6.1 amber14-all + OpenFF-2.1.0 + GBn2 validation; 50 ns explicit TIP3P production script: hpc_jobs/run_step29_md.slurm",
+        ha="center",
+        va="bottom",
+        fontsize=8.5,
+        style="italic",
+        color="#333333",
+    )
+    fig.tight_layout(rect=(0.0, 0.028, 1.0, 0.962), h_pad=2.0, w_pad=2.0)
+    stale_png = os.path.join(PLOT_DIR, "step29_ternary_md_50ns_stability.png")
+    if os.path.exists(stale_png):
+        os.remove(stale_png)
+    out_jpg = os.path.join(PLOT_DIR, "step29_ternary_md_250ps_validation.jpg")
+    fig.savefig(out_jpg, dpi=300, pil_kwargs={"quality": 95})
     plt.close("all")
 
 

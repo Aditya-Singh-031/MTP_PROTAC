@@ -107,7 +107,25 @@ Every single proxy, synthetic placeholder, structural amputation, chain mislabel
 | `CTRL_LEAD4_ATXN2L_CRBN` | 25 | `5.75 ± 1.83` | 7.91 | `-90.82 ± 18.68` | 8.92 |
 
   *Key Takeaway:* Even over sub-nanosecond local OpenMM GBn2 MD, **both** primary leads outperform their matched negative controls by **`-34.94 kcal/mol`** (`45Q` vs `WT 22Q`, `2.7×` more polar contacts) and **`-31.27 kcal/mol`** (`ATXN2 LSm-AD` vs `ATXN2L`, `2.2×` more polar contacts) with tighter backbone RMSD.
-- **Mechanistic ODE Kinetics (`step 30`):** Re-parameterized from real Step 17/18b apparent Vina $K_d$ and Step 27 physical $\alpha$, transparently labeled `Mechanistic_MassAction_ODE_InSilico`. Because monomeric Vina binary $K_d$ values are weak micromolar (`5–340 µM`), the honest uninflated ODE predicts sub-maximal degradation (`2.1%–29.4%` at reference dose) until warhead binary affinity is optimized to `< 500 nM` or oligomeric avidity / higher $\alpha$ (as seen in `LEAD_2` $\alpha=17.99$ and `LEAD_5` $\alpha=17.08$) is harnessed.
+- **Mechanistic 3-Body ODE Kinetics & Structure-Guided Lead Promotion (`step 30`):** Reconciles Step 25's 2D/sequence ML ranking with Step 27's 3D OpenMM ternary cooperativity (`Ternary_Kd_nM = Binary_Kd_nM / Cooperativity_Alpha`), ternary residence-time scaling from `OpenMM_Ternary_GBn2_kcal_mol` ($\tau_{\text{rel}} = \exp(-(\Delta E_{\text{tern}} - (-50.0))\cdot 0.05 / RT)$, $f_{\text{res}} = \tau_{\text{rel}}/(1+\tau_{\text{rel}})$), and Step 28's `2HYE`-aligned catalytic lysine accessibility ($f_{\text{lys}}$) across **`0.1 nM – 100 µM`** (`[POI]_0 = 100 nM`, `[CRBN]_total = 500 nM`, `Kd_E3 = 250 nM`, $t_{1/2,\text{basal}} = 14\text{ h}$, $k_{\text{ub,max}} = 6.0\text{ h}^{-1}$; all synthetic Western blot rendering removed):
+
+#### Step 25 (2D ML) $\rightarrow$ Step 27 (3D OpenMM) $\rightarrow$ Step 30 (ODE) Structure-Guided Lead Re-Ranking (`06_ternary/tables/step30_kinetic_pkpd_summary.csv`)
+
+| Condition / Species | PROTAC ID | Step 25 (2D ML) | Step 27 (3D Rank) | $\alpha$ | Ternary $K_d$ (nM) | $k_{\text{ub,eff}}$ ($\text{h}^{-1}$) | Analytical SS $\text{DC}_{50}$ (nM) | 24h ODE $\text{DC}_{50}$ (nM) | 24h $D_{\max}$ (%) | 24h Rem. @ $1\,\mu\text{M}$ (%) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`LEAD_2_PathA -> SCA2 45Q` [3D-Promoted]** | **`PROTAC_0031`** | `#2_PathA` | **`#1_PathA`** | **17.99** | **7,537.2** | **4.91** | **122.70** | **146.65** | **85.03** | **18.34** |
+| `LEAD_3_PathA -> SCA2 45Q` | `PROTAC_0054` | `#3_PathA` | `#2_PathA` | 1.82 | 74,502.3 | 3.81 | `NaN` | `NaN` | 26.47 | 78.41 |
+| `LEAD_1_PathA -> SCA2 45Q` [2D-ML Pick] | `PROTAC_0516` | `#1_PathA` | `#3_PathA` | 1.48 | 229,626.8 | 1.92 | `NaN` | `NaN` | 5.33 | 95.92 |
+| **`LEAD_5_PathB -> ATXN2 LSm-AD` [3D-Promoted]** | **`PROTAC_0753`** | `#2_PathB` | **`#1_PathB`** | **17.08** | **2,274.5** | **5.04** | **34.93** | **41.42** | **94.15** | **6.82** |
+| `LEAD_4_PathB -> ATXN2 LSm-AD` [2D-ML Pick] | `PROTAC_0633` | `#1_PathB` | `#2_PathB` | 0.81 | 26,432.8 | 4.48 | 679.02 | 997.90 | 54.38 | 49.98 |
+| `CTRL_WT22Q (PROTAC_0031 -> WT 22Q)` | `PROTAC_0031` | Control | Control | 0.79 | 124,659.2 | 1.20 | `NaN` | `NaN` | 5.84 | 95.35 |
+| `CTRL_WT22Q (PROTAC_0516 -> WT 22Q)` | `PROTAC_0516` | Control | Control | 0.79 | 259,653.9 | 1.20 | `NaN` | `NaN` | 2.96 | 97.72 |
+| `CTRL_ATXN2L (PROTAC_0753 -> ATXN2L)` | `PROTAC_0753` | Control | Control | 0.59 | 18,143.9 | 1.87 | `NaN` | `NaN` | 37.99 | 64.65 |
+| `CTRL_ATXN2L (PROTAC_0633 -> ATXN2L)` | `PROTAC_0633` | Control | Control | 0.59 | 9,175.4 | 1.87 | 544.50 | 775.13 | 53.68 | 47.80 |
+| `DEAD_PROTAC_0031 -> SCA2 45Q` | `DEAD_PROTAC_0031` | Neg Ctrl | Neg Ctrl | 0.001 | $1.36\times 10^8$ | 0.00 | `NaN` | `NaN` | 0.00 | 100.00 |
+| `DEAD_PROTAC_0753 -> ATXN2 LSm-AD` | `DEAD_PROTAC_0753` | Neg Ctrl | Neg Ctrl | 0.001 | $3.88\times 10^7$ | 0.00 | `NaN` | `NaN` | 0.00 | 100.00 |
+
+  *Key Mechanistic Insight:* 2D/sequence ML top picks (`PROTAC_0516` and `PROTAC_0633`) either stall at `Dmax = 5.33%` (due to weak `α = 1.48` and `229.6 µM` ternary $K_d$) or lose paralog selectivity against `ATXN2L` (`54.38%` vs `53.68%` for `PROTAC_0633`). Promoting **`PROTAC_0031` (`LEAD_2_PathA`, `α = 17.99`)** unlocks catalytic allele-selective degradation (`24h DC50 = 146.65 nM`, `Dmax = 85.03%` vs `5.84%` on WT 22Q), and promoting **`PROTAC_0753` (`LEAD_5_PathB`, `α = 17.08`)** unlocks potent paralog-selective degradation (`24h DC50 = 41.42 nM`, `Dmax = 94.15%` vs `37.99%` / `DC50 = NaN` on `ATXN2L`).
 - **Full-Length 1,335-aa 45Q & 1,313-aa WT Holocomplex Audit (`step 31`):**
   - Replaced mislabeled BRD4 with genuine **`6BOY` Chain A (`DDB1`, `808 aa` spanning `1–1140`)** and genuine **`6BOY` Chain B (`CRBN`, `375 aa + ZN`, zero `RN6`)**.
   - Spliced Step 11's `45Q` domain onto AlphaFold `Q99700` flanks to build true **`1,335-aa` SCA2 45Q ATXN2** (`02_structures/pdb_sampled/ATXN2_FullLength_1335aa_45Q_spliced.pdb`, `0` `GATE_1` errors).
@@ -162,7 +180,7 @@ Every single proxy, synthetic placeholder, structural amputation, chain mislabel
 | `06_ternary/md_trajectories/CTRL_LEAD1_WT22Q_CRBN_openmm_gbn2.dcd` | 4,340,676 | `4bec41931ec21421` |
 | `06_ternary/md_trajectories/LEAD4_ATXN2_LSmAD_CRBN_openmm_gbn2.dcd` | 2,868,276 | `39e681c7fbeaf49a` |
 | `06_ternary/md_trajectories/CTRL_LEAD4_ATXN2L_CRBN_openmm_gbn2.dcd` | 2,921,376 | `5b52b4a03b809701` |
-| `06_ternary/tables/step30_kinetic_pkpd_summary.csv` | 727 | `5b78ee33b280517d` |
+| `06_ternary/tables/step30_kinetic_pkpd_summary.csv` | 3,987 | `d69e76bf3d2f1b4e` |
 | `06_ternary/tables/step31_fulllength_holocomplex_steric_audit.csv` | 1,441 | `f0d6dcd57c50da93` |
 | `06_ternary/full_length_holocomplex_audit/FULL_LENGTH_1335aa_ATXN2_45Q_PathA_PROTAC_0516_CRBN_DDB1.pdb` | 1,599,869 | `25458acaf3851bac` |
 | `06_ternary/full_length_holocomplex_audit/FULL_LENGTH_1313aa_ATXN2_PathB_PROTAC_0633_CRBN_DDB1.pdb` | 1,583,471 | `3a74881eb990bef3` |
